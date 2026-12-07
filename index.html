@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>備料即時登記</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+    }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #eef2f6;
+      color: #1e293b;
+      overscroll-behavior: none;
+    }
+    .container {
+      width: 100%;
+      max-width: 100%;
+      padding: 14px 12px 32px 12px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 4px 0 12px 0;
+      letter-spacing: 0.5px;
+    }
+    .card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .scan-card {
+      padding: 12px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: #026aa7;
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+    .btn-danger {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
+    .btn-submit {
+      min-height: 52px;
+      font-size: 17px;
+      font-weight: 800;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(2, 106, 167, 0.25);
+    }
+    .form-group {
+      margin-bottom: 13px;
+    }
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+    .form-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+    .form-row:last-child {
+      margin-bottom: 0;
+    }
+    .form-row .form-group {
+      flex: 1;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      color: #1e293b;
+      background-color: #ffffff;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #026aa7;
+      background-color: #f8fafc;
+    }
+    input::placeholder {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0 0 12px 0;
+    }
+    .grid-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .option-btn {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      min-height: 48px;
+      padding: 10px 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      user-select: none;
+    }
+    .option-btn.active {
+      background-color: #e0f2fe;
+      border-color: #026aa7;
+      color: #026aa7;
+    }
+    #statusBanner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      text-align: center;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    #statusBanner.info {
+      display: block;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    #statusBanner.success {
+      display: block;
+      background: #dcfce7;
+      color: #15803d;
+    }
+    #statusBanner.error {
+      display: block;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* 即時相機預覽遮罩 */
+    #cameraModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 9999;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+    #cameraModal.show {
+      display: flex;
+    }
+    #cameraVideo {
+      width: 100%;
+      flex: 1;
+      max-height: 76vh;
+      border-radius: 12px;
+      background: #000000;
+      object-fit: cover;
+    }
+    .camera-controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>備料即時登記</h1>
+
+    <div id="statusBanner" role="status" aria-live="polite"></div>
+
+    <!-- 1. 標題下方並排「掃描」與「選擇照片」按鈕 -->
+    <div class="card scan-card">
+      <input type="file" id="galleryInput" accept="image/*" style="display: none;">
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="scanBtn">📷 掃描</button>
+        <button type="button" class="btn btn-secondary" id="pickPhotoBtn">🖼️ 選擇照片</button>
+      </div>
+    </div>
+
+    <!-- 2. 基本資料欄位（與試算表前 8 欄對齊，客戶在卡號上方） -->
+    <div class="card">
+      <div class="form-group">
+        <label for="col-客戶">客戶</label>
+        <input type="text" id="col-客戶" placeholder="請輸入客戶名稱" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="col-卡號">卡號</label>
+        <input type="text" id="col-卡號" placeholder="請輸入卡號" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="col-訂單號碼">訂單號碼</label>
+        <input type="text" id="col-訂單號碼" placeholder="請輸入訂單號碼" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="col-品名規格">品名規格</label>
+        <input type="text" id="col-品名規格" placeholder="請輸入品名與規格" autocomplete="off">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="col-備料日期">備料日期</label>
+          <input type="text" id="col-備料日期" placeholder="YYYY-MM-DD" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="col-開單日">開單日</label>
+          <input type="text" id="col-開單日" placeholder="YYYY-MM-DD" autocomplete="off">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="col-數量">數量</label>
+          <input type="text" id="col-數量" inputmode="numeric" placeholder="請輸入數量" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="col-交貨日期">交貨日期</label>
+          <input type="text" id="col-交貨日期" placeholder="YYYY-MM-DD" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 備料項目（可複選，勾選寫入 V） -->
+    <div class="card">
+      <div class="section-title">備料項目（可複選）</div>
+      <div class="grid-options" id="prepItems">
+        <div class="option-btn" data-value="物料">物料</div>
+        <div class="option-btn" data-value="背膠">背膠</div>
+        <div class="option-btn" data-value="備料整平">備料整平</div>
+        <div class="option-btn" data-value="備料CNC">備料CNC</div>
+        <div class="option-btn" data-value="備料印刷">備料印刷</div>
+        <div class="option-btn" data-value="印刷入料">印刷入料</div>
+        <div class="option-btn" data-value="泡棉送剖">泡棉送剖</div>
+        <div class="option-btn" data-value="待料">待料</div>
+        <div class="option-btn" data-value="叫料">叫料</div>
+      </div>
+    </div>
+
+    <!-- 4. 送出備料登記 -->
+    <button type="button" class="btn btn-primary btn-submit" id="submitBtn">送出備料登記</button>
+  </div>
+
+  <!-- 相機預覽視窗 -->
+  <div id="cameraModal">
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <div class="camera-controls">
+      <button type="button" class="btn btn-danger" id="closeCameraBtn">取消</button>
+      <button type="button" class="btn btn-primary" id="captureBtn">拍照並抓取</button>
+    </div>
+    <canvas id="captureCanvas" style="display: none;"></canvas>
+  </div>
+
+  <script>
+    // =========================================================
+    // 請填入您的 Google Apps Script 部署網址與 APP_API_KEY
+    // =========================================================
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
+    const API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
+
+    const BASIC_HEADERS = [
+      '備料日期',
+      '開單日',
+      '客戶',
+      '卡號',
+      '訂單號碼',
+      '品名規格',
+      '數量',
+      '交貨日期'
+    ];
+
+    const TASK_HEADERS = [
+      '物料',
+      '背膠',
+      '備料整平',
+      '備料CNC',
+      '備料印刷',
+      '印刷入料',
+      '泡棉送剖',
+      '待料',
+      '叫料'
+    ];
+
+    const getInput = (name) => document.getElementById('col-' + name);
+    const statusBanner = document.getElementById('statusBanner');
+    let statusTimer = null;
+
+    function showStatus(msg, type = 'info') {
+      if (statusTimer) clearTimeout(statusTimer);
+      statusBanner.textContent = msg;
+      statusBanner.className = type;
+      statusBanner.style.display = 'block';
+      if (type === 'success') {
+        statusTimer = setTimeout(() => {
+          statusBanner.style.display = 'none';
+        }, 4500);
+      }
+    }
+
+    function getTodayString() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function setDefaultPrepDate() {
+      getInput('備料日期').value = getTodayString();
+    }
+    setDefaultPrepDate();
+
+    // 備料項目複選切換
+    document.querySelectorAll('.option-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('active');
+      });
+    });
+
+    // 選擇照片
+    const galleryInput = document.getElementById('galleryInput');
+    document.getElementById('pickPhotoBtn').addEventListener('click', () => {
+      galleryInput.click();
+    });
+
+    galleryInput.addEventListener('change', (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (file) {
+        processImage(file);
+        event.target.value = '';
+      }
+    });
+
+    // 即時相機掃描
+    const scanBtn = document.getElementById('scanBtn');
+    const cameraModal = document.getElementById('cameraModal');
+    const cameraVideo = document.getElementById('cameraVideo');
+    const captureBtn = document.getElementById('captureBtn');
+    const closeCameraBtn = document.getElementById('closeCameraBtn');
+    const captureCanvas = document.getElementById('captureCanvas');
+    let mediaStream = null;
+
+    scanBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showStatus('目前環境不支援直接開啟相機（需為 HTTPS 與授權相機），請改用「選擇照片」。', 'error');
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        cameraVideo.srcObject = mediaStream;
+        cameraModal.classList.add('show');
+      } catch (err) {
+        showStatus('無法開啟相機，請確認相機權限或改用「選擇照片」：' + err.message, 'error');
+      }
+    });
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((track) => track.stop());
+        mediaStream = null;
+      }
+      cameraModal.classList.remove('show');
+    }
+
+    closeCameraBtn.addEventListener('click', stopCamera);
+
+    captureBtn.addEventListener('click', () => {
+      if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
+      captureCanvas.width = cameraVideo.videoWidth;
+      captureCanvas.height = cameraVideo.videoHeight;
+      captureCanvas.getContext('2d').drawImage(cameraVideo, 0, 0);
+      captureCanvas.toBlob(
+        (blob) => {
+          stopCamera();
+          if (blob) {
+            processImage(new File([blob], 'scan.jpg', { type: 'image/jpeg' }));
+          }
+        },
+        'image/jpeg',
+        0.85
+      );
+    });
+
+    async function processImage(file) {
+      if (!GAS_WEB_APP_URL.startsWith('http')) {
+        showStatus('請先設定 GAS_WEB_APP_URL 再使用圖片辨識。', 'error');
+        return;
+      }
+      showStatus('正在抓取配合單資料，請稍候...', 'info');
+      try {
+        const base64Data = await compressImageToBase64(file, 1280, 0.82);
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            apiKey: API_KEY,
+            action: 'ocr',
+            mimeType: 'image/jpeg',
+            imageBase64: base64Data
+          })
+        });
+        const result = await res.json();
+        if (result.success && result.data) {
+          const d = result.data;
+          BASIC_HEADERS.forEach((header) => {
+            if (header === '備料日期') return;
+            const rawVal =
+              d[header] !== undefined
+                ? d[header]
+                : header === '交貨日期'
+                ? d['配合單交期']
+                : undefined;
+            if (rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== '') {
+              getInput(header).value = String(rawVal).trim();
+            }
+          });
+          showStatus('配合單資料已回填，請勾選備料項目後送出登記。', 'success');
+        } else {
+          showStatus('抓取失敗：' + (result.message || result.error || '無法辨識配合單'), 'error');
+        }
+      } catch (err) {
+        showStatus('辨識連線錯誤：' + err.message, 'error');
+      }
+    }
+
+    function compressImageToBase64(file, maxWidth, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 送出備料登記（對齊後端 doPost 格式與 apiKey 驗證）
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.addEventListener('click', async () => {
+      if (!GAS_WEB_APP_URL.startsWith('http')) {
+        showStatus('請先填入有效的 GAS_WEB_APP_URL 與 API_KEY。', 'error');
+        return;
+      }
+
+      const selectedTasks = Array.from(document.querySelectorAll('.option-btn.active'))
+        .map((el) => el.dataset.value)
+        .filter((val) => TASK_HEADERS.includes(val));
+
+      const bodyPayload = {
+        apiKey: API_KEY,
+        tasks: selectedTasks
+      };
+
+      BASIC_HEADERS.forEach((header) => {
+        bodyPayload[header] = getInput(header).value.trim();
+      });
+
+      if (!bodyPayload['備料日期']) {
+        bodyPayload['備料日期'] = getTodayString();
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '送出中...';
+      showStatus('正在寫入備料紀錄...', 'info');
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(bodyPayload)
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          const orderInfo = bodyPayload['訂單號碼'] ? `（訂單：${bodyPayload['訂單號碼']}）` : '';
+          showStatus(`備料登記成功！已寫入第 ${result.rowNumber || ''} 列${orderInfo}`, 'success');
+
+          BASIC_HEADERS.forEach((header) => {
+            if (header !== '備料日期') {
+              getInput(header).value = '';
+            }
+          });
+          document.querySelectorAll('.option-btn.active').forEach((btn) => {
+            btn.classList.remove('active');
+          });
+          setDefaultPrepDate();
+        } else {
+          showStatus('登記失敗：' + (result.error || result.message || '請檢查欄位或金鑰'), 'error');
+        }
+      } catch (err) {
+        showStatus('送出連線失敗：' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '送出備料登記';
+      }
+    });
+  </script>
+</body>
+</html>

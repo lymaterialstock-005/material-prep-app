@@ -2,989 +2,627 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>生產配合單辨識與備料登記</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>備料即時登記</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background-color: #f1f5f9;
+      margin: 0;
+      padding: 14px 12px 32px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: #f1f5f9;
       color: #0f172a;
     }
-    .checkerboard {
-      background-image:
-        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
-        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
-        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
     }
-    input[type="range"] {
-      accent-color: #2563eb;
+    .page-title {
+      margin: 4px 0 14px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .alert-box {
+      display: none;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .alert-box.show { display: block; }
+    .alert-box.ok {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .mid-bar {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #0369a1;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-action.secondary {
+      background: #0f766e;
+      border-color: #0f766e;
+    }
+    .btn-sub {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #1d4ed8;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 5px;
+    }
+    .field input[type="text"],
+    .field input[type="date"],
+    .field input[type="url"],
+    .field input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .field input::placeholder {
+      color: #94a3b8;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 6px 0 14px;
+    }
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .task-item input {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .preview-box {
+      margin-top: 10px;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .preview-box canvas {
+      display: none;
+      max-width: 100%;
+      max-height: 220px;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .meta-note {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .top-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .gas-panel {
+      display: none;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+    }
+    .gas-panel.open { display: block; }
+    .hidden-input { display: none; }
+    .log-box {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #334155;
+    }
+    .log-row {
+      padding: 5px 0;
+      border-bottom: 1px solid #f1f5f9;
     }
   </style>
 </head>
-<body class="min-h-screen pb-10">
+<body>
+  <div class="page">
+    <h1 class="page-title">備料即時登記</h1>
 
-  <!-- 頂部列 -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">
-          單
+    <div id="msgBox" class="alert-box"></div>
+
+    <!-- 上方區塊：辨識欄位與全區影像 -->
+    <section class="card">
+      <div class="top-tools">
+        <span class="meta-note" id="fullImgStatus">全區影像輸出（無裁切）・數量自動去小數</span>
+        <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
+      </div>
+
+      <div class="gas-panel" id="gasPanel">
+        <div class="field">
+          <label for="gasUrlInput">GAS Web App 網址</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-            生產配合單辨識與備料登記
-          </h1>
-          <p class="text-[11px] sm:text-xs text-slate-500">
-            全區完整輸出 · 原字照抄 · 交貨數量自動去小數
-          </p>
+        <div class="field">
+          <label for="apiKeyInput">API_KEY（選填）</label>
+          <input type="password" id="apiKeyInput" placeholder="若後端有設定 API_KEY 請輸入" />
+        </div>
+        <button type="button" class="btn-sub" id="saveGasBtn">儲存設定</button>
+      </div>
+
+      <div class="field">
+        <label for="customerInput">客戶</label>
+        <input type="text" id="customerInput" placeholder="請輸入客戶名稱" />
+      </div>
+
+      <div class="field">
+        <label for="cardNoInput">卡號</label>
+        <input type="text" id="cardNoInput" placeholder="請輸入卡號" />
+      </div>
+
+      <div class="field">
+        <label for="orderNoInput">訂單號碼</label>
+        <input type="text" id="orderNoInput" placeholder="請輸入訂單號碼" />
+      </div>
+
+      <div class="field">
+        <label for="specInput">品名規格</label>
+        <input type="text" id="specInput" placeholder="請輸入品名規格" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="prepDateInput">備料日期</label>
+          <input type="date" id="prepDateInput" />
+        </div>
+        <div class="field">
+          <label for="issueDateInput">開單日</label>
+          <input type="text" id="issueDateInput" placeholder="原字照抄" />
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          尚未連接 GAS
-        </span>
-        <button id="toggleConfigBtn" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
-          GAS 設定
-        </button>
+      <div class="row-2">
+        <div class="field">
+          <label for="qtyInput">數量</label>
+          <input type="text" id="qtyInput" placeholder="輸入數量（自動剪除小數點後數字）" />
+        </div>
+        <div class="field">
+          <label for="dueDateInput">交貨日期</label>
+          <input type="text" id="dueDateInput" placeholder="原字照抄" />
+        </div>
       </div>
+
+      <div class="preview-box">
+        <canvas id="fullCanvas"></canvas>
+        <div class="meta-note" id="previewHint">尚未選取照片（全區完整輸出，無裁切）</div>
+      </div>
+    </section>
+
+    <!-- 上下兩個區塊中間：掃描與選擇照片按鈕 -->
+    <div class="mid-bar">
+      <label class="btn-action" for="cameraInput">📷 掃描</label>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden-input" />
+
+      <label class="btn-action secondary" for="photoInput">🖼️ 選擇照片</label>
+      <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
     </div>
 
-    <!-- 可折疊 GAS 設定面板 -->
-    <div id="configPanel" class="hidden border-t border-slate-200 bg-slate-50">
-      <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-        <div class="sm:col-span-6">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">GAS Web App URL</label>
-          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec"
-            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div class="sm:col-span-4">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">API_KEY（選填）</label>
-          <input id="apiKeyInput" type="password" placeholder="若後端有設 API_KEY 請填入"
-            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div class="sm:col-span-2 flex gap-2">
-          <button id="saveConfigBtn" type="button"
-            class="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
-            儲存設定
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 space-y-5">
-
-    <!-- 訊息提示條 -->
-    <div id="toastBanner" class="hidden rounded-xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3">
-      <span id="toastText"></span>
-      <button id="closeToastBtn" type="button" class="text-xs underline opacity-75 hover:opacity-100 shrink-0">關閉</button>
-    </div>
-
-    <!-- 第一區：照片擷取與全區影像輸出 -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-          <span class="w-5 h-5 rounded bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">1</span>
-          配合單照片與全區影像處理
-        </h2>
-        <div class="flex flex-wrap gap-2">
-          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
-            相機拍照
-            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-          </label>
-          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition">
-            選取照片
-            <input id="fileInput" type="file" accept="image/*" class="hidden" />
-          </label>
-          <button id="clearImageBtn" type="button"
-            class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition">
-            清除
-          </button>
-        </div>
+    <!-- 下方區塊：10 項備料選項與送出 -->
+    <section class="card">
+      <div class="field">
+        <label>備料項目（共 10 項）</label>
+        <div class="tasks-grid" id="tasksGrid"></div>
       </div>
 
-      <div class="p-4 space-y-4">
-        <!-- 拖曳／點選上傳框 -->
-        <div id="dropZone"
-          class="border-2 border-dashed border-slate-300 hover:border-blue-400 bg-slate-50/70 rounded-xl p-4 text-center transition cursor-pointer">
-          <p class="text-sm font-semibold text-slate-700">點擊此處選取配合單照片，或直接拖曳圖片至此</p>
-          <p class="text-xs text-slate-500 mt-0.5">保留完整全區畫面（無裁切），送出辨識前自動進行解析度與濾鏡前處理</p>
-        </div>
+      <div class="row-2" style="margin-bottom: 10px;">
+        <button type="button" class="btn-sub" id="runOcrBtn">開始辨識</button>
+        <button type="button" class="btn-sub" id="resetAllBtn">清空重填</button>
+      </div>
 
-        <!-- 影像前處理參數控制 -->
-        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-700">前處理參數（即時預覽）</span>
-            <div class="flex flex-wrap gap-1.5">
-              <button id="presetColorBtn" type="button"
-                class="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
-                無濾鏡全彩
-              </button>
-              <button id="presetOcrBtn" type="button"
-                class="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
-                高對比灰階
-              </button>
-              <button id="presetResetBtn" type="button"
-                class="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
-                恢復預設
-              </button>
-            </div>
-          </div>
+      <button type="button" class="btn-primary" id="submitBtn">送出登記</button>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-white p-2.5 rounded-lg border border-slate-200">
-              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                <span>最大長邊</span>
-                <span id="maxSideLabel" class="text-blue-600 font-mono">1024 px</span>
-              </div>
-              <input id="maxSideRange" type="range" min="480" max="2048" step="32" value="1024" class="w-full" />
-            </div>
-
-            <div class="bg-white p-2.5 rounded-lg border border-slate-200">
-              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                <span>JPEG 品質</span>
-                <span id="qualityLabel" class="text-blue-600 font-mono">0.72</span>
-              </div>
-              <input id="qualityRange" type="range" min="0.20" max="1.00" step="0.02" value="0.72" class="w-full" />
-            </div>
-
-            <div class="bg-white p-2.5 rounded-lg border border-slate-200 flex items-center justify-between">
-              <div>
-                <div class="text-xs font-semibold text-slate-700">灰階濾鏡</div>
-                <div class="text-[11px] text-slate-500">過濾底色與反光</div>
-              </div>
-              <input id="grayscaleCheck" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600" />
-            </div>
-
-            <div class="bg-white p-2.5 rounded-lg border border-slate-200">
-              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                <span>對比度</span>
-                <span id="contrastLabel" class="text-blue-600 font-mono">100%</span>
-              </div>
-              <input id="contrastRange" type="range" min="50" max="200" step="5" value="100" class="w-full" />
-            </div>
-          </div>
-
-          <!-- 影像統計列 -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div class="bg-white px-3 py-2 rounded-lg border border-slate-200">
-              <span class="text-slate-500 block text-[11px]">原始尺寸</span>
-              <span id="statOrigDim" class="font-mono font-bold text-slate-800">-</span>
-            </div>
-            <div class="bg-white px-3 py-2 rounded-lg border border-slate-200">
-              <span class="text-slate-500 block text-[11px]">全區輸出尺寸</span>
-              <span id="statOutDim" class="font-mono font-bold text-slate-800">-</span>
-            </div>
-            <div class="bg-white px-3 py-2 rounded-lg border border-slate-200">
-              <span class="text-slate-500 block text-[11px]">預估檔案大小</span>
-              <span id="statSize" class="font-mono font-bold text-slate-800">-</span>
-            </div>
-            <div class="bg-white px-3 py-2 rounded-lg border border-slate-200">
-              <span class="text-slate-500 block text-[11px]">前處理耗時</span>
-              <span id="statTime" class="font-mono font-bold text-emerald-700">-</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 原始與全區輸出畫布對照 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex justify-between items-center text-xs">
-              <span class="font-bold text-slate-700">原始載入影像</span>
-              <span id="origFileName" class="text-slate-500 truncate max-w-[180px]">尚未載入</span>
-            </div>
-            <div class="checkerboard h-56 sm:h-64 flex items-center justify-center p-2">
-              <img id="origPreviewImg" alt="原始影像預覽" class="hidden max-h-full max-w-full object-contain rounded shadow-sm" />
-              <span id="origPlaceholder" class="text-xs text-slate-500">請拍照或選取配合單照片</span>
-            </div>
-          </div>
-
-          <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex justify-between items-center text-xs">
-              <span class="font-bold text-slate-700">全區輸出畫布（送出辨識用）</span>
-              <span class="text-blue-600 font-semibold">全區無裁切</span>
-            </div>
-            <div class="checkerboard h-56 sm:h-64 flex items-center justify-center p-2">
-              <canvas id="outputCanvas" class="hidden max-h-full max-w-full object-contain rounded shadow-sm"></canvas>
-              <span id="outPlaceholder" class="text-xs text-slate-500">載入照片後即時顯示全區處理畫面</span>
-            </div>
-          </div>
-        </div>
+      <div class="log-box" id="logBox">
+        <div class="meta-note">本次已登記（0 筆）</div>
       </div>
     </section>
-
-    <!-- 第二區：配合單欄位辨識與純文字輸出面板 -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-          <span class="w-5 h-5 rounded bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">2</span>
-          配合單欄位辨識（原字照抄・數量去小數）
-        </h2>
-        <div class="flex flex-wrap gap-2">
-          <button id="runOcrBtn" type="button"
-            class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-            執行辨識（GAS）
-          </button>
-          <button id="clearFieldsBtn" type="button"
-            class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition">
-            清空欄位
-          </button>
-        </div>
-      </div>
-
-      <div class="p-4 space-y-4">
-        <!-- 7 個辨識欄位 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">
-            <div class="flex justify-between items-center mb-1">
-              <label for="fieldIssueDate" class="text-xs font-bold text-slate-700">開單日</label>
-              <button type="button" data-copy="fieldIssueDate" class="copy-field-btn text-[11px] px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">複製</button>
-            </div>
-            <input id="fieldIssueDate" type="text" placeholder="原字照抄（例如：115年12月4日）"
-              class="ocr-field w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">
-            <div class="flex justify-between items-center mb-1">
-              <label for="fieldCustomer" class="text-xs font-bold text-slate-700">客戶</label>
-              <button type="button" data-copy="fieldCustomer" class="copy-field-btn text-[11px] px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">複製</button>
-            </div>
-            <input id="fieldCustomer" type="text" placeholder="原字照抄客戶名稱"
-              class="ocr-field w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">
-            <div class="flex justify-between items-center mb-1">
-              <label for="fieldCardNo" class="text-xs font-bold text-slate-700">卡號</label>
-              <button type="button" data-copy="fieldCardNo" class="copy-field-btn text-[11px] px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">複製</button>
-            </div>
-            <input id="fieldCardNo" type="text" placeholder="原字照抄卡號"
-              class="ocr-field w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">
-            <div class="flex justify-between items-center mb-1">
-              <label for="fieldOrderNo" class="text-xs font-bold text-slate-700">訂單號碼</label>
-              <button type="button" data-copy="fieldOrderNo" class="copy-field-btn text-[11px] px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">複製</button>
-            </div>
-            <input id="fieldOrderNo" type="text" placeholder="原字照抄訂單號碼"
-              class="ocr-field w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 sm:col-span-2">
-            <div class="flex justify-between items-center mb-1">
-              <label for="fieldSpec" class="text-xs font-bold text-slate-700">品名規格</label>
-              <button type="button" data-copy="fieldSpec" class="copy-field-btn text-[11px] px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">複製</button>
-            </div>
-            <input id="fieldSpec" type="text" placeholder="原字照抄品名規格"
-              class="ocr-field w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">
-            <div class="flex justify-between items-center mb-1">
-              <label for="fieldQty" class="text-xs font-bold text-slate-700">交貨數量（自動去小數）</label>
-              <button type="button" data-copy="fieldQty" class="copy-field-btn text-[11px] px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">複製</button>
-            </div>
-            <input id="fieldQty" type="text" placeholder="輸入 100.0000 自動剪為 100"
-              class="ocr-field w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">
-            <div class="flex justify-between items-center mb-1">
-              <label for="fieldDueDate" class="text-xs font-bold text-slate-700">交貨日期</label>
-              <button type="button" data-copy="fieldDueDate" class="copy-field-btn text-[11px] px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">複製</button>
-            </div>
-            <input id="fieldDueDate" type="text" placeholder="原字照抄（例如：12/9）"
-              class="ocr-field w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-        </div>
-
-        <!-- 原始辨識文字／JSON 輸出面板 -->
-        <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xs sm:text-sm font-bold text-white">辨識文字 / JSON 輸出面板</span>
-              <span id="ocrStatusBadge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-700 text-slate-300">
-                等待載入照片
-              </span>
-            </div>
-            <div class="flex gap-2">
-              <button id="copyAllOutputBtn" type="button"
-                class="px-2.5 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">
-                一鍵複製
-              </button>
-              <button id="downloadTxtBtn" type="button"
-                class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
-                下載 .txt
-              </button>
-            </div>
-          </div>
-          <pre id="rawOutputBox"
-            class="text-xs sm:text-sm font-mono leading-relaxed text-emerald-300 bg-slate-950/90 border border-slate-800 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all min-h-[120px]">尚未載入照片或執行辨識。</pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- 第三區：備料作業勾選與送出登記 -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-          <span class="w-5 h-5 rounded bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">3</span>
-          備料作業項目與送出登記
-        </h2>
-        <div class="flex items-center gap-2">
-          <label for="prepDateInput" class="text-xs font-semibold text-slate-600">備料日期：</label>
-          <input id="prepDateInput" type="date"
-            class="px-2.5 py-1 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-      </div>
-
-      <div class="p-4 space-y-4">
-        <div id="tasksGrid" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p class="text-xs text-slate-500">
-            防重複規則：相同「開單日＋卡號＋訂單號碼＋數量＋備料項目」將自動阻擋重複寫入。
-          </p>
-          <button id="submitRecordBtn" type="button"
-            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
-            送出備料登記並清空
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 第四區：本次工作階段已登記明細 -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <h2 class="text-sm sm:text-base font-bold text-slate-800">本次工作階段已登記明細</h2>
-        <span id="recordCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-          0 筆
-        </span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
-              <th class="py-2.5 px-3">備料日期</th>
-              <th class="py-2.5 px-3">開單日</th>
-              <th class="py-2.5 px-3">客戶</th>
-              <th class="py-2.5 px-3">卡號</th>
-              <th class="py-2.5 px-3">訂單號碼</th>
-              <th class="py-2.5 px-3">品名規格</th>
-              <th class="py-2.5 px-3">數量</th>
-              <th class="py-2.5 px-3">交貨日期</th>
-              <th class="py-2.5 px-3">備料項目</th>
-            </tr>
-          </thead>
-          <tbody id="recordsTableBody" class="divide-y divide-slate-100">
-            <tr>
-              <td colspan="9" class="py-6 text-center text-slate-400">尚無登記紀錄</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
+  </div>
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_app_gas_url_v2';
-      const STORAGE_API_KEY = 'prep_app_api_key_v2';
-      const TASK_LIST = ['備料', '分條', '貼合', '切片', '加工', '沖型', '品檢', '包裝', '其他'];
+      const STORAGE_GAS_URL = 'prep_gas_url_v25';
+      const STORAGE_API_KEY = 'prep_api_key_v25';
 
-      // 狀態變數
-      let currentBitmap = null;
-      let currentFileName = '';
-      let currentOrigW = 0;
-      let currentOrigH = 0;
-      let currentOutBase64 = '';
-      let currentOutMime = 'image/jpeg';
-      let currentOutW = 0;
-      let currentOutH = 0;
-      let currentEstBytes = 0;
-      let currentProcMs = 0;
-      let lastOcrResponseMeta = null;
-      const sessionRecords = [];
-      const sessionSignatures = new Set();
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
+      const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
 
-      // DOM 參照
+      // 10 個備料項目：「備料切膠」位於「物料分條」與「備膠貼合」之間
+      const TASKS_10 = [
+        '物料',
+        '物料分條',
+        '備料切膠',
+        '備膠貼合',
+        '備料整平',
+        '備料印刷',
+        '印刷入料',
+        '導電泡棉入料',
+        '泡棉送剖',
+        '叫料'
+      ];
+
+      let bitmapRef = null;
+      let outBase64 = '';
+      let outMime = 'image/jpeg';
+      let savedCount = 0;
+      const sigSet = new Set();
+
+      const msgBox = document.getElementById('msgBox');
+      const toggleGasBtn = document.getElementById('toggleGasBtn');
+      const gasPanel = document.getElementById('gasPanel');
       const gasUrlInput = document.getElementById('gasUrlInput');
       const apiKeyInput = document.getElementById('apiKeyInput');
-      const modeBadge = document.getElementById('modeBadge');
-      const configPanel = document.getElementById('configPanel');
-      const toggleConfigBtn = document.getElementById('toggleConfigBtn');
-      const saveConfigBtn = document.getElementById('saveConfigBtn');
+      const saveGasBtn = document.getElementById('saveGasBtn');
 
-      const toastBanner = document.getElementById('toastBanner');
-      const toastText = document.getElementById('toastText');
-      const closeToastBtn = document.getElementById('closeToastBtn');
+      const customerInput = document.getElementById('customerInput');
+      const cardNoInput = document.getElementById('cardNoInput');
+      const orderNoInput = document.getElementById('orderNoInput');
+      const specInput = document.getElementById('specInput');
+      const prepDateInput = document.getElementById('prepDateInput');
+      const issueDateInput = document.getElementById('issueDateInput');
+      const qtyInput = document.getElementById('qtyInput');
+      const dueDateInput = document.getElementById('dueDateInput');
 
       const cameraInput = document.getElementById('cameraInput');
-      const fileInput = document.getElementById('fileInput');
-      const dropZone = document.getElementById('dropZone');
-      const clearImageBtn = document.getElementById('clearImageBtn');
+      const photoInput = document.getElementById('photoInput');
+      const fullCanvas = document.getElementById('fullCanvas');
+      const previewHint = document.getElementById('previewHint');
+      const fullImgStatus = document.getElementById('fullImgStatus');
 
-      const maxSideRange = document.getElementById('maxSideRange');
-      const qualityRange = document.getElementById('qualityRange');
-      const grayscaleCheck = document.getElementById('grayscaleCheck');
-      const contrastRange = document.getElementById('contrastRange');
-      const maxSideLabel = document.getElementById('maxSideLabel');
-      const qualityLabel = document.getElementById('qualityLabel');
-      const contrastLabel = document.getElementById('contrastLabel');
-
-      const statOrigDim = document.getElementById('statOrigDim');
-      const statOutDim = document.getElementById('statOutDim');
-      const statSize = document.getElementById('statSize');
-      const statTime = document.getElementById('statTime');
-
-      const origFileName = document.getElementById('origFileName');
-      const origPreviewImg = document.getElementById('origPreviewImg');
-      const origPlaceholder = document.getElementById('origPlaceholder');
-      const outputCanvas = document.getElementById('outputCanvas');
-      const outPlaceholder = document.getElementById('outPlaceholder');
-
-      const runOcrBtn = document.getElementById('runOcrBtn');
-      const clearFieldsBtn = document.getElementById('clearFieldsBtn');
-      const ocrStatusBadge = document.getElementById('ocrStatusBadge');
-      const rawOutputBox = document.getElementById('rawOutputBox');
-      const copyAllOutputBtn = document.getElementById('copyAllOutputBtn');
-      const downloadTxtBtn = document.getElementById('downloadTxtBtn');
-
-      const fieldIssueDate = document.getElementById('fieldIssueDate');
-      const fieldCustomer = document.getElementById('fieldCustomer');
-      const fieldCardNo = document.getElementById('fieldCardNo');
-      const fieldOrderNo = document.getElementById('fieldOrderNo');
-      const fieldSpec = document.getElementById('fieldSpec');
-      const fieldQty = document.getElementById('fieldQty');
-      const fieldDueDate = document.getElementById('fieldDueDate');
-
-      const prepDateInput = document.getElementById('prepDateInput');
       const tasksGrid = document.getElementById('tasksGrid');
-      const submitRecordBtn = document.getElementById('submitRecordBtn');
-      const recordCountBadge = document.getElementById('recordCountBadge');
-      const recordsTableBody = document.getElementById('recordsTableBody');
+      const runOcrBtn = document.getElementById('runOcrBtn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      const logBox = document.getElementById('logBox');
 
-      // 工具函式
-      function normalizeText(val) {
-        if (val === null || val === undefined) return '';
-        return String(val).replace(/\s+/g, ' ').trim();
+      function normalizeText(v) {
+        if (v === null || v === undefined) return '';
+        return String(v).replace(/\s+/g, ' ').trim();
       }
 
       /**
        * 僅針對交貨數量：剪除小數點及小數點後所有字元（例如 "100.0000" -> "100"）
        */
-      function stripDecimalPart(val) {
-        const s = normalizeText(val);
+      function stripDecimalPart(v) {
+        const s = normalizeText(v);
         if (!s) return '';
-        const dotIdx = s.indexOf('.');
-        return dotIdx === -1 ? s : s.slice(0, dotIdx).trim();
+        const dotPos = s.indexOf('.');
+        return dotPos === -1 ? s : s.slice(0, dotPos).trim();
       }
 
-      function getTodayLocalStr() {
+      function todayStr() {
         const d = new Date();
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        return `${yyyy}-${mm}-${dd}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
 
-      function showToast(msg, type = 'info') {
-        toastText.textContent = msg;
-        toastBanner.className = 'rounded-xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3';
-        if (type === 'success') {
-          toastBanner.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
-        } else if (type === 'error') {
-          toastBanner.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
-        } else {
-          toastBanner.classList.add('bg-blue-50', 'text-blue-900', 'border-blue-200');
+      function showMsg(text, isOk) {
+        if (!text) {
+          msgBox.textContent = '';
+          msgBox.className = 'alert-box';
+          return;
         }
-        toastBanner.classList.remove('hidden');
+        msgBox.textContent = text;
+        msgBox.className = 'alert-box show' + (isOk ? ' ok' : '');
       }
 
-      function updateModeBadge() {
-        const url = normalizeText(gasUrlInput.value);
-        if (url) {
-          modeBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
-          modeBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>已連接 GAS 後端';
-        } else {
-          modeBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
-          modeBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>尚未連接 GAS';
-        }
-      }
-
-      function initTasksGrid() {
+      function renderTasks() {
         tasksGrid.innerHTML = '';
-        TASK_LIST.forEach((name) => {
-          const label = document.createElement('label');
-          label.className =
-            'cursor-pointer select-none flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-blue-50 text-xs font-bold text-slate-700 transition has-[:checked]:bg-blue-600 has-[:checked]:text-white has-[:checked]:border-blue-600';
-          label.innerHTML = `
-            <input type="checkbox" value="${name}" class="task-checkbox hidden" />
-            <span>${name}</span>
-          `;
-          tasksGrid.appendChild(label);
+        TASKS_10.forEach((name) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'task-item';
+          lbl.innerHTML = `<input type="checkbox" class="task-cb" value="${name}" /><span>${name}</span>`;
+          tasksGrid.appendChild(lbl);
         });
       }
 
-      function getCurrentFieldsObject() {
-        return {
-          '開單日': normalizeText(fieldIssueDate.value),
-          '客戶': normalizeText(fieldCustomer.value),
-          '卡號': normalizeText(fieldCardNo.value),
-          '訂單號碼': normalizeText(fieldOrderNo.value),
-          '品名規格': normalizeText(fieldSpec.value),
-          '數量': stripDecimalPart(fieldQty.value),
-          '交貨日期': normalizeText(fieldDueDate.value)
-        };
+      /**
+       * 全區完整輸出（無裁切）
+       */
+      function renderFullAreaImage() {
+        if (!bitmapRef) return;
+        const sw = bitmapRef.width;
+        const sh = bitmapRef.height;
+        const maxSide = 1280;
+        const scale = Math.min(1, maxSide / Math.max(sw, sh));
+        const dw = Math.max(1, Math.round(sw * scale));
+        const dh = Math.max(1, Math.round(sh * scale));
+
+        fullCanvas.width = dw;
+        fullCanvas.height = dh;
+        const ctx = fullCanvas.getContext('2d');
+        ctx.clearRect(0, 0, dw, dh);
+        ctx.drawImage(bitmapRef, 0, 0, sw, sh, 0, 0, dw, dh);
+
+        const dataUrl = fullCanvas.toDataURL('image/jpeg', 0.78);
+        outBase64 = dataUrl.split(',')[1] || '';
+        outMime = 'image/jpeg';
+
+        fullCanvas.style.display = 'block';
+        previewHint.style.display = 'none';
+        const kb = Math.round((outBase64.length * 3) / 4 / 1024);
+        fullImgStatus.textContent = `全區無裁切輸出：${sw}x${sh} → ${dw}x${dh}（約 ${kb} KB）`;
       }
 
-      function refreshOutputPanel() {
-        const fields = getCurrentFieldsObject();
-        const lines = [];
-
-        if (currentBitmap) {
-          lines.push(`[影像資訊] 檔名: ${currentFileName || 'camera.jpg'} | 原始: ${currentOrigW}x${currentOrigH} | 全區輸出: ${currentOutW}x${currentOutH} (${(currentEstBytes / 1024).toFixed(1)} KB, ${currentProcMs.toFixed(1)} ms)`);
-        }
-        if (lastOcrResponseMeta) {
-          lines.push(`[辨識狀態] ${lastOcrResponseMeta}`);
-        }
-        if (lines.length > 0) {
-          lines.push('----------------------------------------');
-        }
-
-        lines.push(`開單日：${fields['開單日']}`);
-        lines.push(`客戶：${fields['客戶']}`);
-        lines.push(`卡號：${fields['卡號']}`);
-        lines.push(`訂單號碼：${fields['訂單號碼']}`);
-        lines.push(`品名規格：${fields['品名規格']}`);
-        lines.push(`數量：${fields['數量']}`);
-        lines.push(`交貨日期：${fields['交貨日期']}`);
-        lines.push('');
-        lines.push('JSON：');
-        lines.push(JSON.stringify(fields, null, 2));
-
-        rawOutputBox.textContent = lines.join('\n');
-      }
-
-      function renderFullImageToCanvas() {
-        if (!currentBitmap) return;
-        const t0 = performance.now();
-
-        const maxSide = parseInt(maxSideRange.value, 10) || 1024;
-        const quality = parseFloat(qualityRange.value) || 0.72;
-        const isGray = grayscaleCheck.checked;
-        const contrast = parseInt(contrastRange.value, 10) || 100;
-
-        maxSideLabel.textContent = `${maxSide} px`;
-        qualityLabel.textContent = quality.toFixed(2);
-        contrastLabel.textContent = `${contrast}%`;
-
-        // 全區完整輸出（無裁切）
-        const scale = Math.min(1, maxSide / Math.max(currentOrigW, currentOrigH));
-        currentOutW = Math.max(1, Math.round(currentOrigW * scale));
-        currentOutH = Math.max(1, Math.round(currentOrigH * scale));
-
-        outputCanvas.width = currentOutW;
-        outputCanvas.height = currentOutH;
-
-        const ctx = outputCanvas.getContext('2d');
-        const filters = [];
-        if (isGray) filters.push('grayscale(100%)');
-        if (contrast !== 100) filters.push(`contrast(${contrast}%)`);
-        ctx.filter = filters.length > 0 ? filters.join(' ') : 'none';
-
-        ctx.clearRect(0, 0, currentOutW, currentOutH);
-        ctx.drawImage(currentBitmap, 0, 0, currentOrigW, currentOrigH, 0, 0, currentOutW, currentOutH);
-
-        const dataUrl = outputCanvas.toDataURL('image/jpeg', quality);
-        currentOutBase64 = dataUrl.split(',')[1] || '';
-        currentOutMime = 'image/jpeg';
-        currentEstBytes = Math.round((currentOutBase64.length * 3) / 4);
-        currentProcMs = performance.now() - t0;
-
-        statOrigDim.textContent = `${currentOrigW} × ${currentOrigH}`;
-        statOutDim.textContent = `${currentOutW} × ${currentOutH}`;
-        statSize.textContent = `${(currentEstBytes / 1024).toFixed(1)} KB`;
-        statTime.textContent = `${currentProcMs.toFixed(1)} ms`;
-
-        outputCanvas.classList.remove('hidden');
-        outPlaceholder.classList.add('hidden');
-        ocrStatusBadge.textContent = '全區影像就緒';
-        ocrStatusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-900/80 text-blue-200 border border-blue-700';
-
-        refreshOutputPanel();
-      }
-
-      async function handleImageFile(file) {
+      async function handleImage(file) {
         if (!file || !file.type.startsWith('image/')) {
-          showToast('請選擇有效的圖片檔案', 'error');
+          showMsg('請選擇有效的圖片檔案', false);
           return;
         }
-        try {
-          if (currentBitmap && typeof currentBitmap.close === 'function') {
-            currentBitmap.close();
-          }
-          currentFileName = file.name || 'camera.jpg';
-          origFileName.textContent = currentFileName;
-
-          const objUrl = URL.createObjectURL(file);
-          origPreviewImg.onload = () => URL.revokeObjectURL(objUrl);
-          origPreviewImg.src = objUrl;
-          origPreviewImg.classList.remove('hidden');
-          origPlaceholder.classList.add('hidden');
-
-          currentBitmap = await createImageBitmap(file);
-          currentOrigW = currentBitmap.width;
-          currentOrigH = currentBitmap.height;
-          lastOcrResponseMeta = null;
-
-          renderFullImageToCanvas();
-        } catch (err) {
-          showToast('讀取圖片失敗：' + (err.message || err), 'error');
+        if (bitmapRef && typeof bitmapRef.close === 'function') {
+          bitmapRef.close();
         }
+        bitmapRef = await createImageBitmap(file);
+        renderFullAreaImage();
+        showMsg('已載入全區影像，可按「開始辨識」', true);
       }
 
-      function clearImage() {
-        if (currentBitmap && typeof currentBitmap.close === 'function') {
-          currentBitmap.close();
-        }
-        currentBitmap = null;
-        currentFileName = '';
-        currentOrigW = 0;
-        currentOrigH = 0;
-        currentOutBase64 = '';
-        lastOcrResponseMeta = null;
-
-        cameraInput.value = '';
-        fileInput.value = '';
-        origFileName.textContent = '尚未載入';
-        origPreviewImg.src = '';
-        origPreviewImg.classList.add('hidden');
-        origPlaceholder.classList.remove('hidden');
-
-        outputCanvas.classList.add('hidden');
-        outPlaceholder.classList.remove('hidden');
-
-        statOrigDim.textContent = '-';
-        statOutDim.textContent = '-';
-        statSize.textContent = '-';
-        statTime.textContent = '-';
-        ocrStatusBadge.textContent = '等待載入照片';
-        ocrStatusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-700 text-slate-300';
-
-        refreshOutputPanel();
-      }
-
-      function clearFormFieldsOnly() {
-        fieldIssueDate.value = '';
-        fieldCustomer.value = '';
-        fieldCardNo.value = '';
-        fieldOrderNo.value = '';
-        fieldSpec.value = '';
-        fieldQty.value = '';
-        fieldDueDate.value = '';
-        document.querySelectorAll('.task-checkbox').forEach((cb) => {
-          cb.checked = false;
-        });
-        lastOcrResponseMeta = null;
-        refreshOutputPanel();
-      }
-
-      async function runOcrRecognition() {
-        if (!currentOutBase64) {
-          showToast('請先拍照或選取配合單照片', 'error');
+      async function runOcr() {
+        if (!outBase64) {
+          showMsg('請先按「掃描」或「選擇照片」', false);
           return;
         }
-        const gasUrl = normalizeText(gasUrlInput.value);
-        if (!gasUrl) {
-          configPanel.classList.remove('hidden');
-          showToast('請先在右上角「GAS 設定」填入 GAS Web App URL', 'error');
+        const url = normalizeText(gasUrlInput.value);
+        if (!url) {
+          gasPanel.classList.add('open');
+          showMsg('請先點選右上角「GAS 設定」填入 GAS Web App 網址', false);
           return;
         }
 
-        const t0 = performance.now();
         runOcrBtn.disabled = true;
-        runOcrBtn.textContent = '辨識中...';
-        ocrStatusBadge.textContent = '辨識請求中...';
-        ocrStatusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-900/80 text-amber-200 border border-amber-700';
+        showMsg('辨識中，請稍候...', true);
 
         try {
-          const resp = await fetch(gasUrl, {
+          const resp = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'ocr',
               apiKey: normalizeText(apiKeyInput.value),
-              mimeType: currentOutMime,
-              imageBase64: currentOutBase64
+              mimeType: outMime,
+              imageBase64: outBase64
             })
           });
-
           const data = await resp.json();
-          const elapsed = (performance.now() - t0).toFixed(0);
-
           if (!data || !data.ok) {
-            throw new Error((data && data.error) || '後端辨識回傳失敗');
+            throw new Error((data && data.error) || '辨識失敗');
           }
 
           const f = data.fields || {};
-          fieldIssueDate.value = normalizeText(f['開單日']);
-          fieldCustomer.value = normalizeText(f['客戶']);
-          fieldCardNo.value = normalizeText(f['卡號']);
-          fieldOrderNo.value = normalizeText(f['訂單號碼']);
-          fieldSpec.value = normalizeText(f['品名規格']);
-          fieldQty.value = stripDecimalPart(f['數量']);
-          fieldDueDate.value = normalizeText(f['交貨日期']);
+          issueDateInput.value = normalizeText(f['開單日']);
+          customerInput.value = normalizeText(f['客戶']);
+          cardNoInput.value = normalizeText(f['卡號']);
+          orderNoInput.value = normalizeText(f['訂單號碼']);
+          specInput.value = normalizeText(f['品名規格']);
+          qtyInput.value = stripDecimalPart(f['數量']);
+          dueDateInput.value = normalizeText(f['交貨日期']);
 
-          lastOcrResponseMeta = `辨識完成（耗時 ${elapsed} ms）`;
-          ocrStatusBadge.textContent = `完成 (${elapsed} ms)`;
-          ocrStatusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-900/80 text-emerald-200 border border-emerald-700';
-
-          refreshOutputPanel();
-          showToast(`辨識完成（${elapsed} ms），請確認欄位與勾選備料項目`, 'success');
+          showMsg('辨識完成（已原字填入，數量已去小數）', true);
         } catch (err) {
-          lastOcrResponseMeta = `辨識失敗：${err.message || err}`;
-          ocrStatusBadge.textContent = '辨識失敗';
-          ocrStatusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-900/80 text-rose-200 border border-rose-700';
-          refreshOutputPanel();
-          showToast('辨識失敗：' + (err.message || err), 'error');
+          showMsg('辨識失敗：' + (err.message || err), false);
         } finally {
           runOcrBtn.disabled = false;
-          runOcrBtn.textContent = '執行辨識（GAS）';
         }
       }
 
-      function buildLocalSignature(record) {
-        return [
-          normalizeText(record['開單日']).toUpperCase(),
-          normalizeText(record['卡號']).toUpperCase(),
-          normalizeText(record['訂單號碼']).toUpperCase(),
-          stripDecimalPart(record['數量']).toUpperCase(),
-          record.tasks.join(',')
-        ].join('||');
+      function resetAll() {
+        customerInput.value = '';
+        cardNoInput.value = '';
+        orderNoInput.value = '';
+        specInput.value = '';
+        issueDateInput.value = '';
+        qtyInput.value = '';
+        dueDateInput.value = '';
+        document.querySelectorAll('.task-cb').forEach((cb) => { cb.checked = false; });
+
+        outBase64 = '';
+        if (bitmapRef && typeof bitmapRef.close === 'function') {
+          bitmapRef.close();
+        }
+        bitmapRef = null;
+        fullCanvas.style.display = 'none';
+        previewHint.style.display = 'block';
+        fullImgStatus.textContent = '全區影像輸出（無裁切）・數量自動去小數';
+        cameraInput.value = '';
+        photoInput.value = '';
+        showMsg('', true);
       }
 
-      function renderSessionRecords() {
-        recordCountBadge.textContent = `${sessionRecords.length} 筆`;
-        if (sessionRecords.length === 0) {
-          recordsTableBody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400">尚無登記紀錄</td></tr>';
-          return;
-        }
-        recordsTableBody.innerHTML = sessionRecords
-          .map(
-            (r) => `
-            <tr class="hover:bg-slate-50">
-              <td class="py-2 px-3 font-mono">${r['備料日期']}</td>
-              <td class="py-2 px-3">${r['開單日'] || '-'}</td>
-              <td class="py-2 px-3">${r['客戶'] || '-'}</td>
-              <td class="py-2 px-3 font-mono font-semibold">${r['卡號'] || '-'}</td>
-              <td class="py-2 px-3 font-mono">${r['訂單號碼'] || '-'}</td>
-              <td class="py-2 px-3">${r['品名規格'] || '-'}</td>
-              <td class="py-2 px-3 font-mono font-bold text-blue-700">${r['數量'] || '-'}</td>
-              <td class="py-2 px-3">${r['交貨日期'] || '-'}</td>
-              <td class="py-2 px-3 font-semibold text-emerald-700">${r.tasks.join('、')}</td>
-            </tr>
-          `
-          )
-          .join('');
-      }
+      async function submitRecord() {
+        const tasks = Array.from(document.querySelectorAll('.task-cb:checked')).map((cb) => cb.value);
+        const cleanQty = stripDecimalPart(qtyInput.value);
+        qtyInput.value = cleanQty;
 
-      async function submitPreparationRecord() {
-        const fields = getCurrentFieldsObject();
-        const checkedTasks = Array.from(document.querySelectorAll('.task-checkbox:checked')).map((cb) => cb.value);
-
-        if (!fields['卡號'] && !fields['訂單號碼'] && !fields['品名規格']) {
-          showToast('請先辨識或輸入配合單欄位內容', 'error');
-          return;
-        }
-        if (checkedTasks.length === 0) {
-          showToast('請至少勾選一項備料作業項目', 'error');
-          return;
-        }
-
-        const recordPayload = {
+        const payload = {
           action: 'submit',
           apiKey: normalizeText(apiKeyInput.value),
-          '備料日期': normalizeText(prepDateInput.value) || getTodayLocalStr(),
-          '開單日': fields['開單日'],
-          '客戶': fields['客戶'],
-          '卡號': fields['卡號'],
-          '訂單號碼': fields['訂單號碼'],
-          '品名規格': fields['品名規格'],
-          '數量': stripDecimalPart(fields['數量']),
-          '交貨日期': fields['交貨日期'],
-          tasks: checkedTasks
+          '備料日期': normalizeText(prepDateInput.value) || todayStr(),
+          '開單日': normalizeText(issueDateInput.value),
+          '客戶': normalizeText(customerInput.value),
+          '卡號': normalizeText(cardNoInput.value),
+          '訂單號碼': normalizeText(orderNoInput.value),
+          '品名規格': normalizeText(specInput.value),
+          '數量': cleanQty,
+          '交貨日期': normalizeText(dueDateInput.value),
+          tasks: tasks
         };
 
-        const sig = buildLocalSignature(recordPayload);
-        if (sessionSignatures.has(sig)) {
-          showToast('本次工作階段已登記過相同資料，已阻擋重複送出', 'error');
+        if (!payload['卡號'] && !payload['訂單號碼'] && !payload['品名規格']) {
+          showMsg('請先輸入或辨識配合單資料', false);
+          return;
+        }
+        if (tasks.length === 0) {
+          showMsg('請至少勾選一項備料項目', false);
           return;
         }
 
-        const gasUrl = normalizeText(gasUrlInput.value);
-        submitRecordBtn.disabled = true;
-        submitRecordBtn.textContent = '送出寫入中...';
+        const sig = [
+          payload['開單日'].toUpperCase(),
+          payload['卡號'].toUpperCase(),
+          payload['訂單號碼'].toUpperCase(),
+          payload['數量'].toUpperCase(),
+          TASKS_10.map((t) => (tasks.includes(t) ? 'V' : '')).join(',')
+        ].join('||');
+
+        if (sigSet.has(sig)) {
+          showMsg('此筆資料已登記過，已阻擋重複送出', false);
+          return;
+        }
+
+        const url = normalizeText(gasUrlInput.value);
+        submitBtn.disabled = true;
 
         try {
-          if (gasUrl) {
-            const resp = await fetch(gasUrl, {
+          if (url) {
+            const resp = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(recordPayload)
+              body: JSON.stringify(payload)
             });
             const data = await resp.json();
             if (!data || !data.ok) {
-              throw new Error((data && data.error) || '寫入試算表失敗');
+              throw new Error((data && data.error) || '寫入失敗');
             }
           }
 
-          sessionSignatures.add(sig);
-          sessionRecords.unshift(recordPayload);
-          renderSessionRecords();
+          sigSet.add(sig);
+          savedCount += 1;
+          const row = document.createElement('div');
+          row.className = 'log-row';
+          row.textContent = `#${savedCount} [${payload['備料日期']}] 卡號:${payload['卡號'] || '-'} | 數量:${payload['數量'] || '-'} | ${tasks.join('、')}`;
+          if (savedCount === 1) {
+            logBox.innerHTML = `<div class="meta-note">本次已登記（1 筆）</div>`;
+          } else {
+            logBox.firstElementChild.textContent = `本次已登記（${savedCount} 筆）`;
+          }
+          logBox.appendChild(row);
 
-          clearFormFieldsOnly();
-          clearImage();
-          showToast(gasUrl ? '已成功寫入 Google 試算表並清空表單' : '已登記至本次明細（尚未連接 GAS）', 'success');
+          resetAll();
+          showMsg('登記完成', true);
         } catch (err) {
-          showToast('送出失敗：' + (err.message || err), 'error');
+          showMsg('送出失敗：' + (err.message || err), false);
         } finally {
-          submitRecordBtn.disabled = false;
-          submitRecordBtn.textContent = '送出備料登記並清空';
+          submitBtn.disabled = false;
         }
       }
 
-      // 事件綁定
-      toggleConfigBtn.addEventListener('click', () => {
-        configPanel.classList.toggle('hidden');
-      });
-
-      saveConfigBtn.addEventListener('click', () => {
+      toggleGasBtn.addEventListener('click', () => gasPanel.classList.toggle('open'));
+      saveGasBtn.addEventListener('click', () => {
         localStorage.setItem(STORAGE_GAS_URL, normalizeText(gasUrlInput.value));
         localStorage.setItem(STORAGE_API_KEY, normalizeText(apiKeyInput.value));
-        updateModeBadge();
-        configPanel.classList.add('hidden');
-        showToast('已儲存 GAS 後端連線設定', 'success');
+        gasPanel.classList.remove('open');
+        showMsg('已儲存 GAS 設定', true);
       });
-
-      closeToastBtn.addEventListener('click', () => toastBanner.classList.add('hidden'));
 
       cameraInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+        if (e.target.files && e.target.files[0]) handleImage(e.target.files[0]);
+      });
+      photoInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleImage(e.target.files[0]);
       });
 
-      fileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+      qtyInput.addEventListener('blur', () => {
+        qtyInput.value = stripDecimalPart(qtyInput.value);
       });
 
-      dropZone.addEventListener('click', () => fileInput.click());
-      dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.classList.add('border-blue-500', 'bg-blue-50');
-      });
-      dropZone.addEventListener('dragleave', () => {
-        dropZone.classList.remove('border-blue-500', 'bg-blue-50');
-      });
-      dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('border-blue-500', 'bg-blue-50');
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          handleImageFile(e.dataTransfer.files[0]);
-        }
-      });
+      runOcrBtn.addEventListener('click', runOcr);
+      resetAllBtn.addEventListener('click', resetAll);
+      submitBtn.addEventListener('click', submitRecord);
 
-      clearImageBtn.addEventListener('click', clearImage);
-
-      [maxSideRange, qualityRange, grayscaleCheck, contrastRange].forEach((el) => {
-        el.addEventListener('input', () => {
-          maxSideLabel.textContent = `${maxSideRange.value} px`;
-          qualityLabel.textContent = parseFloat(qualityRange.value).toFixed(2);
-          contrastLabel.textContent = `${contrastRange.value}%`;
-          if (currentBitmap) renderFullImageToCanvas();
-        });
-      });
-
-      document.getElementById('presetColorBtn').addEventListener('click', () => {
-        grayscaleCheck.checked = false;
-        contrastRange.value = 100;
-        contrastLabel.textContent = '100%';
-        if (currentBitmap) renderFullImageToCanvas();
-      });
-
-      document.getElementById('presetOcrBtn').addEventListener('click', () => {
-        grayscaleCheck.checked = true;
-        contrastRange.value = 140;
-        contrastLabel.textContent = '140%';
-        if (currentBitmap) renderFullImageToCanvas();
-      });
-
-      document.getElementById('presetResetBtn').addEventListener('click', () => {
-        maxSideRange.value = 1024;
-        qualityRange.value = 0.72;
-        grayscaleCheck.checked = false;
-        contrastRange.value = 100;
-        maxSideLabel.textContent = '1024 px';
-        qualityLabel.textContent = '0.72';
-        contrastLabel.textContent = '100%';
-        if (currentBitmap) renderFullImageToCanvas();
-      });
-
-      runOcrBtn.addEventListener('click', runOcrRecognition);
-      clearFieldsBtn.addEventListener('click', clearFormFieldsOnly);
-
-      // 數量欄離開焦點時自動剪去小數點後數字
-      fieldQty.addEventListener('blur', () => {
-        fieldQty.value = stripDecimalPart(fieldQty.value);
-        refreshOutputPanel();
-      });
-
-      document.querySelectorAll('.ocr-field').forEach((input) => {
-        input.addEventListener('input', refreshOutputPanel);
-      });
-
-      document.querySelectorAll('.copy-field-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const target = document.getElementById(btn.dataset.copy);
-          if (!target) return;
-          const val = target.id === 'fieldQty' ? stripDecimalPart(target.value) : normalizeText(target.value);
-          await navigator.clipboard.writeText(val);
-          showToast('已複製欄位內容', 'info');
-        });
-      });
-
-      copyAllOutputBtn.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(rawOutputBox.textContent);
-        showToast('已複製完整辨識輸出文字', 'success');
-      });
-
-      downloadTxtBtn.addEventListener('click', () => {
-        const blob = new Blob([rawOutputBox.textContent], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `配合單辨識_${getTodayLocalStr()}.txt`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      submitRecordBtn.addEventListener('click', submitPreparationRecord);
-
-      // 初始化
-      gasUrlInput.value = localStorage.getItem(STORAGE_GAS_URL) || '';
-      apiKeyInput.value = localStorage.getItem(STORAGE_API_KEY) || '';
-      prepDateInput.value = getTodayLocalStr();
-      updateModeBadge();
-      initTasksGrid();
-      refreshOutputPanel();
+      renderTasks();
+      gasUrlInput.value = localStorage.getItem(STORAGE_GAS_URL) || DEFAULT_GAS_URL;
+      apiKeyInput.value = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_KEY;
+      prepDateInput.value = todayStr();
     })();
   </script>
 </body>

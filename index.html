@@ -24,25 +24,6 @@
       font-weight: 800;
       color: #0f172a;
     }
-    .alert-box {
-      display: none;
-      background: #fee2e2;
-      border: 1px solid #fca5a5;
-      color: #b91c1c;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.5;
-      margin-bottom: 14px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .alert-box.show { display: block; }
-    .alert-box.ok {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #166534;
-    }
     .card {
       background: #ffffff;
       border-radius: 14px;
@@ -67,7 +48,7 @@
       justify-content: center;
       gap: 6px;
       width: 100%;
-      padding: 11px 12px;
+      padding: 12px;
       border-radius: 10px;
       border: 1px solid #0369a1;
       background: #0284c7;
@@ -158,32 +139,16 @@
       margin: 0;
       flex-shrink: 0;
     }
-    .preview-box {
-      margin-top: 10px;
-      padding: 8px;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      background: #f8fafc;
-      text-align: center;
-    }
-    .preview-box canvas {
-      display: none;
-      max-width: 100%;
-      max-height: 220px;
-      margin: 0 auto;
-      border-radius: 6px;
-    }
-    .meta-note {
-      font-size: 12px;
-      color: #64748b;
-      margin-top: 4px;
-    }
     .top-tools {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+    }
+    .meta-note {
+      font-size: 12px;
+      color: #64748b;
     }
     .gas-panel {
       display: none;
@@ -206,18 +171,78 @@
       padding: 5px 0;
       border-bottom: 1px solid #f1f5f9;
     }
+
+    /* 畫面正中央彈窗 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.52);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+      border: 2px solid #cbd5e1;
+      text-align: center;
+    }
+    .modal-card.warn {
+      border-color: #ef4444;
+    }
+    .modal-card.ok {
+      border-color: #10b981;
+    }
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .modal-card.warn .modal-title {
+      color: #b91c1c;
+    }
+    .modal-card.ok .modal-title {
+      color: #166534;
+    }
+    .modal-body {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #334155;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 16px;
+    }
+    .modal-btn {
+      min-width: 110px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="page">
     <h1 class="page-title">備料即時登記</h1>
 
-    <div id="msgBox" class="alert-box"></div>
-
-    <!-- 上方區塊：辨識欄位與全區影像 -->
+    <!-- 上方區塊：辨識欄位 -->
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note" id="fullImgStatus">全區影像輸出（無裁切）・數量自動去小數</span>
+        <span class="meta-note">全區無裁切辨識・照片不留底・數量去小數</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -227,30 +252,30 @@
           <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
         </div>
         <div class="field">
-          <label for="apiKeyInput">API_KEY（選填）</label>
-          <input type="password" id="apiKeyInput" placeholder="若後端有設定 API_KEY 請輸入" />
+          <label for="apiKeyInput">API_KEY</label>
+          <input type="password" id="apiKeyInput" placeholder="請輸入 API_KEY" />
         </div>
         <button type="button" class="btn-sub" id="saveGasBtn">儲存設定</button>
       </div>
 
       <div class="field">
         <label for="customerInput">客戶</label>
-        <input type="text" id="customerInput" placeholder="請輸入客戶名稱" />
+        <input type="text" id="customerInput" placeholder="原字照抄" />
       </div>
 
       <div class="field">
         <label for="cardNoInput">卡號</label>
-        <input type="text" id="cardNoInput" placeholder="請輸入卡號" />
+        <input type="text" id="cardNoInput" placeholder="原字照抄" />
       </div>
 
       <div class="field">
         <label for="orderNoInput">訂單號碼</label>
-        <input type="text" id="orderNoInput" placeholder="請輸入訂單號碼" />
+        <input type="text" id="orderNoInput" placeholder="原字照抄" />
       </div>
 
       <div class="field">
         <label for="specInput">品名規格</label>
-        <input type="text" id="specInput" placeholder="請輸入品名規格" />
+        <input type="text" id="specInput" placeholder="原字照抄" />
       </div>
 
       <div class="row-2">
@@ -267,21 +292,16 @@
       <div class="row-2">
         <div class="field">
           <label for="qtyInput">數量</label>
-          <input type="text" id="qtyInput" placeholder="輸入數量（自動剪除小數點後數字）" />
+          <input type="text" id="qtyInput" placeholder="自動剪除小數點後數字" />
         </div>
         <div class="field">
           <label for="dueDateInput">交貨日期</label>
           <input type="text" id="dueDateInput" placeholder="原字照抄" />
         </div>
       </div>
-
-      <div class="preview-box">
-        <canvas id="fullCanvas"></canvas>
-        <div class="meta-note" id="previewHint">尚未選取照片（全區完整輸出，無裁切）</div>
-      </div>
     </section>
 
-    <!-- 上下兩個區塊中間：掃描與選擇照片按鈕 -->
+    <!-- 上下兩個區塊中間：掃描與選擇照片按鈕（選照／拍照後自動辨識帶入） -->
     <div class="mid-bar">
       <label class="btn-action" for="cameraInput">📷 掃描</label>
       <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden-input" />
@@ -297,9 +317,8 @@
         <div class="tasks-grid" id="tasksGrid"></div>
       </div>
 
-      <div class="row-2" style="margin-bottom: 10px;">
-        <button type="button" class="btn-sub" id="runOcrBtn">開始辨識</button>
-        <button type="button" class="btn-sub" id="resetAllBtn">清空重填</button>
+      <div style="margin-bottom: 10px;">
+        <button type="button" class="btn-sub" style="width: 100%;" id="resetAllBtn">清空重填</button>
       </div>
 
       <button type="button" class="btn-primary" id="submitBtn">送出登記</button>
@@ -310,10 +329,19 @@
     </section>
   </div>
 
+  <!-- 畫面正中央彈窗 -->
+  <div id="centerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modalCard" class="modal-card">
+      <h2 id="modalTitle" class="modal-title">提示</h2>
+      <div id="modalBody" class="modal-body"></div>
+      <button type="button" id="modalOkBtn" class="modal-btn">確定</button>
+    </div>
+  </div>
+
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v25';
-      const STORAGE_API_KEY = 'prep_api_key_v25';
+      const STORAGE_GAS_URL = 'prep_gas_url_v26';
+      const STORAGE_API_KEY = 'prep_api_key_v26';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
@@ -332,13 +360,10 @@
         '叫料'
       ];
 
-      let bitmapRef = null;
-      let outBase64 = '';
-      let outMime = 'image/jpeg';
       let savedCount = 0;
+      let isBusy = false;
       const sigSet = new Set();
 
-      const msgBox = document.getElementById('msgBox');
       const toggleGasBtn = document.getElementById('toggleGasBtn');
       const gasPanel = document.getElementById('gasPanel');
       const gasUrlInput = document.getElementById('gasUrlInput');
@@ -356,15 +381,27 @@
 
       const cameraInput = document.getElementById('cameraInput');
       const photoInput = document.getElementById('photoInput');
-      const fullCanvas = document.getElementById('fullCanvas');
-      const previewHint = document.getElementById('previewHint');
-      const fullImgStatus = document.getElementById('fullImgStatus');
-
       const tasksGrid = document.getElementById('tasksGrid');
-      const runOcrBtn = document.getElementById('runOcrBtn');
       const resetAllBtn = document.getElementById('resetAllBtn');
       const submitBtn = document.getElementById('submitBtn');
       const logBox = document.getElementById('logBox');
+
+      const centerModal = document.getElementById('centerModal');
+      const modalCard = document.getElementById('modalCard');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalOkBtn = document.getElementById('modalOkBtn');
+
+      function openCenterModal(message, mode) {
+        modalCard.className = 'modal-card' + (mode ? ' ' + mode : '');
+        modalTitle.textContent = mode === 'warn' ? '警語 / 提示' : (mode === 'ok' ? '完成' : '訊息');
+        modalBody.textContent = String(message || '');
+        centerModal.classList.add('show');
+      }
+
+      function closeCenterModal() {
+        centerModal.classList.remove('show');
+      }
 
       function normalizeText(v) {
         if (v === null || v === undefined) return '';
@@ -386,16 +423,6 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
 
-      function showMsg(text, isOk) {
-        if (!text) {
-          msgBox.textContent = '';
-          msgBox.className = 'alert-box';
-          return;
-        }
-        msgBox.textContent = text;
-        msgBox.className = 'alert-box show' + (isOk ? ' ok' : '');
-      }
-
       function renderTasks() {
         tasksGrid.innerHTML = '';
         TASKS_10.forEach((name) => {
@@ -406,71 +433,79 @@
         });
       }
 
+      function clearPhotoInputs() {
+        cameraInput.value = '';
+        photoInput.value = '';
+      }
+
       /**
-       * 全區完整輸出（無裁切）
+       * 將照片全區完整輸出（無裁切）轉為 JPEG base64，處理後立即釋放 bitmap，不留底
        */
-      function renderFullAreaImage() {
-        if (!bitmapRef) return;
-        const sw = bitmapRef.width;
-        const sh = bitmapRef.height;
-        const maxSide = 1280;
-        const scale = Math.min(1, maxSide / Math.max(sw, sh));
-        const dw = Math.max(1, Math.round(sw * scale));
-        const dh = Math.max(1, Math.round(sh * scale));
+      async function fileToFullAreaJpegBase64(file) {
+        const bitmap = await createImageBitmap(file);
+        try {
+          const sw = bitmap.width;
+          const sh = bitmap.height;
+          const maxSide = 1280;
+          const scale = Math.min(1, maxSide / Math.max(sw, sh));
+          const dw = Math.max(1, Math.round(sw * scale));
+          const dh = Math.max(1, Math.round(sh * scale));
 
-        fullCanvas.width = dw;
-        fullCanvas.height = dh;
-        const ctx = fullCanvas.getContext('2d');
-        ctx.clearRect(0, 0, dw, dh);
-        ctx.drawImage(bitmapRef, 0, 0, sw, sh, 0, 0, dw, dh);
+          const canvas = document.createElement('canvas');
+          canvas.width = dw;
+          canvas.height = dh;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(bitmap, 0, 0, sw, sh, 0, 0, dw, dh);
 
-        const dataUrl = fullCanvas.toDataURL('image/jpeg', 0.78);
-        outBase64 = dataUrl.split(',')[1] || '';
-        outMime = 'image/jpeg';
-
-        fullCanvas.style.display = 'block';
-        previewHint.style.display = 'none';
-        const kb = Math.round((outBase64.length * 3) / 4 / 1024);
-        fullImgStatus.textContent = `全區無裁切輸出：${sw}x${sh} → ${dw}x${dh}（約 ${kb} KB）`;
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          canvas.width = 0;
+          canvas.height = 0;
+          return dataUrl.split(',')[1] || '';
+        } finally {
+          if (typeof bitmap.close === 'function') {
+            bitmap.close();
+          }
+        }
       }
 
-      async function handleImage(file) {
+      function applyRecognizedFields(f) {
+        const obj = f || {};
+        issueDateInput.value = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
+        customerInput.value = normalizeText(obj['客戶'] !== undefined ? obj['客戶'] : obj.c);
+        cardNoInput.value = normalizeText(obj['卡號'] !== undefined ? obj['卡號'] : obj.k);
+        orderNoInput.value = normalizeText(obj['訂單號碼'] !== undefined ? obj['訂單號碼'] : obj.o);
+        specInput.value = normalizeText(obj['品名規格'] !== undefined ? obj['品名規格'] : obj.s);
+        const rawQty = obj['數量'] !== undefined ? obj['數量'] : obj.q;
+        qtyInput.value = stripDecimalPart(rawQty);
+        dueDateInput.value = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
+      }
+
+      async function onPhotoPicked(file) {
+        if (isBusy) return;
         if (!file || !file.type.startsWith('image/')) {
-          showMsg('請選擇有效的圖片檔案', false);
-          return;
-        }
-        if (bitmapRef && typeof bitmapRef.close === 'function') {
-          bitmapRef.close();
-        }
-        bitmapRef = await createImageBitmap(file);
-        renderFullAreaImage();
-        showMsg('已載入全區影像，可按「開始辨識」', true);
-      }
-
-      async function runOcr() {
-        if (!outBase64) {
-          showMsg('請先按「掃描」或「選擇照片」', false);
+          clearPhotoInputs();
+          openCenterModal('請選擇有效的圖片檔案。', 'warn');
           return;
         }
         const url = normalizeText(gasUrlInput.value);
         if (!url) {
+          clearPhotoInputs();
           gasPanel.classList.add('open');
-          showMsg('請先點選右上角「GAS 設定」填入 GAS Web App 網址', false);
+          openCenterModal('尚未設定 GAS Web App 網址，請先於「GAS 設定」填入後再掃描或選照。', 'warn');
           return;
         }
 
-        runOcrBtn.disabled = true;
-        showMsg('辨識中，請稍候...', true);
-
+        isBusy = true;
         try {
+          const base64 = await fileToFullAreaJpegBase64(file);
           const resp = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'ocr',
               apiKey: normalizeText(apiKeyInput.value),
-              mimeType: outMime,
-              imageBase64: outBase64
+              mimeType: 'image/jpeg',
+              imageBase64: base64
             })
           });
           const data = await resp.json();
@@ -478,20 +513,13 @@
             throw new Error((data && data.error) || '辨識失敗');
           }
 
-          const f = data.fields || {};
-          issueDateInput.value = normalizeText(f['開單日']);
-          customerInput.value = normalizeText(f['客戶']);
-          cardNoInput.value = normalizeText(f['卡號']);
-          orderNoInput.value = normalizeText(f['訂單號碼']);
-          specInput.value = normalizeText(f['品名規格']);
-          qtyInput.value = stripDecimalPart(f['數量']);
-          dueDateInput.value = normalizeText(f['交貨日期']);
-
-          showMsg('辨識完成（已原字填入，數量已去小數）', true);
+          applyRecognizedFields(data.fields);
+          openCenterModal('已自動帶入辨識欄位（數量已去小數），照片已清除不留底。', 'ok');
         } catch (err) {
-          showMsg('辨識失敗：' + (err.message || err), false);
+          openCenterModal('辨識失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
-          runOcrBtn.disabled = false;
+          clearPhotoInputs();
+          isBusy = false;
         }
       }
 
@@ -504,21 +532,11 @@
         qtyInput.value = '';
         dueDateInput.value = '';
         document.querySelectorAll('.task-cb').forEach((cb) => { cb.checked = false; });
-
-        outBase64 = '';
-        if (bitmapRef && typeof bitmapRef.close === 'function') {
-          bitmapRef.close();
-        }
-        bitmapRef = null;
-        fullCanvas.style.display = 'none';
-        previewHint.style.display = 'block';
-        fullImgStatus.textContent = '全區影像輸出（無裁切）・數量自動去小數';
-        cameraInput.value = '';
-        photoInput.value = '';
-        showMsg('', true);
+        clearPhotoInputs();
       }
 
       async function submitRecord() {
+        if (isBusy) return;
         const tasks = Array.from(document.querySelectorAll('.task-cb:checked')).map((cb) => cb.value);
         const cleanQty = stripDecimalPart(qtyInput.value);
         qtyInput.value = cleanQty;
@@ -538,11 +556,11 @@
         };
 
         if (!payload['卡號'] && !payload['訂單號碼'] && !payload['品名規格']) {
-          showMsg('請先輸入或辨識配合單資料', false);
+          openCenterModal('請先掃描／選照辨識或輸入配合單欄位內容。', 'warn');
           return;
         }
         if (tasks.length === 0) {
-          showMsg('請至少勾選一項備料項目', false);
+          openCenterModal('請至少勾選一項備料項目。', 'warn');
           return;
         }
 
@@ -555,11 +573,12 @@
         ].join('||');
 
         if (sigSet.has(sig)) {
-          showMsg('此筆資料已登記過，已阻擋重複送出', false);
+          openCenterModal('此筆資料已登記過，已阻擋重複送出。', 'warn');
           return;
         }
 
         const url = normalizeText(gasUrlInput.value);
+        isBusy = true;
         submitBtn.disabled = true;
 
         try {
@@ -588,35 +607,45 @@
           logBox.appendChild(row);
 
           resetAll();
-          showMsg('登記完成', true);
+          openCenterModal('備料登記完成，照片已清除不留底。', 'ok');
         } catch (err) {
-          showMsg('送出失敗：' + (err.message || err), false);
+          openCenterModal('送出失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           submitBtn.disabled = false;
+          isBusy = false;
         }
       }
+
+      modalOkBtn.addEventListener('click', closeCenterModal);
+      centerModal.addEventListener('click', (e) => {
+        if (e.target === centerModal) closeCenterModal();
+      });
 
       toggleGasBtn.addEventListener('click', () => gasPanel.classList.toggle('open'));
       saveGasBtn.addEventListener('click', () => {
         localStorage.setItem(STORAGE_GAS_URL, normalizeText(gasUrlInput.value));
         localStorage.setItem(STORAGE_API_KEY, normalizeText(apiKeyInput.value));
         gasPanel.classList.remove('open');
-        showMsg('已儲存 GAS 設定', true);
+        openCenterModal('已儲存 GAS 設定。', 'ok');
       });
 
       cameraInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) handleImage(e.target.files[0]);
+        const f = e.target.files && e.target.files[0];
+        if (f) onPhotoPicked(f);
       });
       photoInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) handleImage(e.target.files[0]);
+        const f = e.target.files && e.target.files[0];
+        if (f) onPhotoPicked(f);
       });
 
       qtyInput.addEventListener('blur', () => {
         qtyInput.value = stripDecimalPart(qtyInput.value);
       });
 
-      runOcrBtn.addEventListener('click', runOcr);
-      resetAllBtn.addEventListener('click', resetAll);
+      resetAllBtn.addEventListener('click', () => {
+        resetAll();
+        openCenterModal('已清空欄位與照片。', 'ok');
+      });
       submitBtn.addEventListener('click', submitRecord);
 
       renderTasks();

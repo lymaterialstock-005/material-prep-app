@@ -202,6 +202,9 @@
     .modal-card.ok {
       border-color: #10b981;
     }
+    .modal-card.busy {
+      border-color: #0284c7;
+    }
     .modal-title {
       margin: 0 0 8px;
       font-size: 17px;
@@ -213,6 +216,9 @@
     }
     .modal-card.ok .modal-title {
       color: #166534;
+    }
+    .modal-card.busy .modal-title {
+      color: #0369a1;
     }
     .modal-body {
       font-size: 14px;
@@ -232,6 +238,9 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .modal-btn.hidden {
+      display: none;
     }
   </style>
 </head>
@@ -340,8 +349,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v26';
-      const STORAGE_API_KEY = 'prep_api_key_v26';
+      const STORAGE_GAS_URL = 'prep_gas_url_v27';
+      const STORAGE_API_KEY = 'prep_api_key_v27';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
@@ -393,13 +402,16 @@
       const modalOkBtn = document.getElementById('modalOkBtn');
 
       function openCenterModal(message, mode) {
+        const isBusyMode = mode === 'busy';
         modalCard.className = 'modal-card' + (mode ? ' ' + mode : '');
-        modalTitle.textContent = mode === 'warn' ? '警語 / 提示' : (mode === 'ok' ? '完成' : '訊息');
+        modalTitle.textContent = isBusyMode ? '處理中' : (mode === 'warn' ? '警語 / 提示' : (mode === 'ok' ? '完成' : '訊息'));
         modalBody.textContent = String(message || '');
+        modalOkBtn.classList.toggle('hidden', isBusyMode);
         centerModal.classList.add('show');
       }
 
       function closeCenterModal() {
+        if (isBusy) return;
         centerModal.classList.remove('show');
       }
 
@@ -439,10 +451,11 @@
       }
 
       /**
-       * 將照片全區完整輸出（無裁切）轉為 JPEG base64，處理後立即釋放 bitmap，不留底
+       * 步驟一：全區完整輸出（無裁切）並呼叫後端抓取原始欄位資料，處理後立即釋放影像不留底
        */
-      async function fileToFullAreaJpegBase64(file) {
+      async function fetchRawExtractedData(file) {
         const bitmap = await createImageBitmap(file);
+        let base64 = '';
         try {
           const sw = bitmap.width;
           const sh = bitmap.height;
@@ -460,15 +473,35 @@
           const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
           canvas.width = 0;
           canvas.height = 0;
-          return dataUrl.split(',')[1] || '';
+          base64 = dataUrl.split(',')[1] || '';
         } finally {
           if (typeof bitmap.close === 'function') {
             bitmap.close();
           }
         }
+
+        const url = normalizeText(gasUrlInput.value);
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'ocr',
+            apiKey: normalizeText(apiKeyInput.value),
+            mimeType: 'image/jpeg',
+            imageBase64: base64
+          })
+        });
+        const data = await resp.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || '辨識失敗');
+        }
+        return data.fields || {};
       }
 
-      function applyRecognizedFields(f) {
+      /**
+       * 步驟二：將抓取到的資料依指定欄位精準帶入
+       */
+      function bindToTargetFields(f) {
         const obj = f || {};
         issueDateInput.value = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
         customerInput.value = normalizeText(obj['客戶'] !== undefined ? obj['客戶'] : obj.c);
@@ -496,26 +529,14 @@
         }
 
         isBusy = true;
+        openCenterModal('處理中，正在掃描辨識配合單...', 'busy');
         try {
-          const base64 = await fileToFullAreaJpegBase64(file);
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'ocr',
-              apiKey: normalizeText(apiKeyInput.value),
-              mimeType: 'image/jpeg',
-              imageBase64: base64
-            })
-          });
-          const data = await resp.json();
-          if (!data || !data.ok) {
-            throw new Error((data && data.error) || '辨識失敗');
-          }
-
-          applyRecognizedFields(data.fields);
-          openCenterModal('已自動帶入辨識欄位（數量已去小數），照片已清除不留底。', 'ok');
+          const extracted = await fetchRawExtractedData(file);
+          bindToTargetFields(extracted);
+          isBusy = false;
+          openCenterModal('辨識完成並已帶入欄位（數量已去小數），照片已清除不留底。', 'ok');
         } catch (err) {
+          isBusy = false;
           openCenterModal('辨識失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           clearPhotoInputs();
@@ -523,7 +544,7 @@
         }
       }
 
-      function resetAll() {
+      function clearAllFieldsAndPhoto() {
         customerInput.value = '';
         cardNoInput.value = '';
         orderNoInput.value = '';
@@ -580,6 +601,7 @@
         const url = normalizeText(gasUrlInput.value);
         isBusy = true;
         submitBtn.disabled = true;
+        openCenterModal('處理中，正在登記資料...', 'busy');
 
         try {
           if (url) {
@@ -606,9 +628,11 @@
           }
           logBox.appendChild(row);
 
-          resetAll();
-          openCenterModal('備料登記完成，照片已清除不留底。', 'ok');
+          clearAllFieldsAndPhoto();
+          isBusy = false;
+          openCenterModal('登記完成，已自動清空欄位且照片不留底。', 'ok');
         } catch (err) {
+          isBusy = false;
           openCenterModal('送出失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           submitBtn.disabled = false;
@@ -643,7 +667,7 @@
       });
 
       resetAllBtn.addEventListener('click', () => {
-        resetAll();
+        clearAllFieldsAndPhoto();
         openCenterModal('已清空欄位與照片。', 'ok');
       });
       submitBtn.addEventListener('click', submitRecord);

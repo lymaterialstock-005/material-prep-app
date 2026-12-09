@@ -196,30 +196,18 @@
       border: 2px solid #cbd5e1;
       text-align: center;
     }
-    .modal-card.warn {
-      border-color: #ef4444;
-    }
-    .modal-card.ok {
-      border-color: #10b981;
-    }
-    .modal-card.busy {
-      border-color: #0284c7;
-    }
+    .modal-card.warn { border-color: #ef4444; }
+    .modal-card.ok { border-color: #10b981; }
+    .modal-card.busy { border-color: #0284c7; }
     .modal-title {
       margin: 0 0 8px;
       font-size: 17px;
       font-weight: 800;
       color: #0f172a;
     }
-    .modal-card.warn .modal-title {
-      color: #b91c1c;
-    }
-    .modal-card.ok .modal-title {
-      color: #166534;
-    }
-    .modal-card.busy .modal-title {
-      color: #0369a1;
-    }
+    .modal-card.warn .modal-title { color: #b91c1c; }
+    .modal-card.ok .modal-title { color: #166534; }
+    .modal-card.busy .modal-title { color: #0369a1; }
     .modal-body {
       font-size: 14px;
       line-height: 1.55;
@@ -239,19 +227,16 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .modal-btn.hidden {
-      display: none;
-    }
+    .modal-btn.hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="page">
     <h1 class="page-title">備料即時登記</h1>
 
-    <!-- 上方區塊：辨識欄位 -->
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">全區無裁切辨識・照片不留底・數量去小數</span>
+        <span class="meta-note">上半部欄位聚焦辨識・照片不留底・數量去小數</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -310,7 +295,6 @@
       </div>
     </section>
 
-    <!-- 上下兩個區塊中間：掃描與選擇照片按鈕（選照／拍照後自動辨識帶入） -->
     <div class="mid-bar">
       <label class="btn-action" for="cameraInput">📷 掃描</label>
       <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden-input" />
@@ -319,7 +303,6 @@
       <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
     </div>
 
-    <!-- 下方區塊：10 項備料選項與送出 -->
     <section class="card">
       <div class="field">
         <label>備料項目（共 10 項）</label>
@@ -338,7 +321,6 @@
     </section>
   </div>
 
-  <!-- 畫面正中央彈窗 -->
   <div id="centerModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div id="modalCard" class="modal-card">
       <h2 id="modalTitle" class="modal-title">提示</h2>
@@ -349,13 +331,12 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v27';
-      const STORAGE_API_KEY = 'prep_api_key_v27';
+      const STORAGE_GAS_URL = 'prep_gas_url_v28';
+      const STORAGE_API_KEY = 'prep_api_key_v28';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
 
-      // 10 個備料項目：「備料切膠」位於「物料分條」與「備膠貼合」之間
       const TASKS_10 = [
         '物料',
         '物料分條',
@@ -420,9 +401,6 @@
         return String(v).replace(/\s+/g, ' ').trim();
       }
 
-      /**
-       * 僅針對交貨數量：剪除小數點及小數點後所有字元（例如 "100.0000" -> "100"）
-       */
       function stripDecimalPart(v) {
         const s = normalizeText(v);
         if (!s) return '';
@@ -451,26 +429,33 @@
       }
 
       /**
-       * 步驟一：全區完整輸出（無裁切）並呼叫後端抓取原始欄位資料，處理後立即釋放影像不留底
+       * 步驟一：擷取配合單上半部固定欄位區（約頂部 13% ~ 42% 高度）並壓縮寬度加速傳輸，完成後立即釋放不留底
        */
-      async function fetchRawExtractedData(file) {
+      async function fetchTopHeaderFields(file) {
         const bitmap = await createImageBitmap(file);
         let base64 = '';
         try {
           const sw = bitmap.width;
           const sh = bitmap.height;
-          const maxSide = 1280;
-          const scale = Math.min(1, maxSide / Math.max(sw, sh));
-          const dw = Math.max(1, Math.round(sw * scale));
-          const dh = Math.max(1, Math.round(sh * scale));
+
+          // 上半部欄位區：從 13% 高度開始，擷取約 29% 高度範圍（涵蓋卡號、開單日、客戶名稱、訂單號碼、交貨數量、品名規格、交貨日期）
+          const cropX = 0;
+          const cropY = Math.max(0, Math.round(sh * 0.13));
+          const cropW = sw;
+          const cropH = Math.max(1, Math.round(sh * 0.29));
+
+          const maxWidth = 1024;
+          const scale = Math.min(1, maxWidth / cropW);
+          const dw = Math.max(1, Math.round(cropW * scale));
+          const dh = Math.max(1, Math.round(cropH * scale));
 
           const canvas = document.createElement('canvas');
           canvas.width = dw;
           canvas.height = dh;
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(bitmap, 0, 0, sw, sh, 0, 0, dw, dh);
+          ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, dw, dh);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
           canvas.width = 0;
           canvas.height = 0;
           base64 = dataUrl.split(',')[1] || '';
@@ -499,7 +484,7 @@
       }
 
       /**
-       * 步驟二：將抓取到的資料依指定欄位精準帶入
+       * 步驟二：依指定欄位精準帶入
        */
       function bindToTargetFields(f) {
         const obj = f || {};
@@ -529,9 +514,9 @@
         }
 
         isBusy = true;
-        openCenterModal('處理中，正在掃描辨識配合單...', 'busy');
+        openCenterModal('處理中，正在辨識上半部欄位...', 'busy');
         try {
-          const extracted = await fetchRawExtractedData(file);
+          const extracted = await fetchTopHeaderFields(file);
           bindToTargetFields(extracted);
           isBusy = false;
           openCenterModal('辨識完成並已帶入欄位（數量已去小數），照片已清除不留底。', 'ok');

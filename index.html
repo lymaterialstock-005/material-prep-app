@@ -236,7 +236,7 @@
 
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">上半部快速讀數・照片不留底・數量去小數</span>
+        <span class="meta-note">拍照／選照即刻擷取・照片不留底・數量去小數</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -331,8 +331,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v29';
-      const STORAGE_API_KEY = 'prep_api_key_v29';
+      const STORAGE_GAS_URL = 'prep_gas_url_v30';
+      const STORAGE_API_KEY = 'prep_api_key_v30';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
@@ -429,9 +429,9 @@
       }
 
       /**
-       * 步驟一：擷取上半部固定欄位區並壓縮寬度快速辨識，完成後立即釋放不留底
+       * 拍照或選照後直接擷取上半部欄位區文字並轉為 JPEG base64，完成後立即釋放不留底
        */
-      async function fetchTopHeaderFields(file) {
+      async function captureAndExtractText(file) {
         const bitmap = await createImageBitmap(file);
         let base64 = '';
         try {
@@ -477,15 +477,12 @@
         });
         const data = await resp.json();
         if (!data || !data.ok) {
-          throw new Error((data && data.error) || '辨識失敗');
+          throw new Error((data && data.error) || '擷取文字失敗');
         }
         return data.fields || {};
       }
 
-      /**
-       * 步驟二：依指定欄位精準帶入
-       */
-      function bindToTargetFields(f) {
+      function bindExtractedFields(f) {
         const obj = f || {};
         issueDateInput.value = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
         customerInput.value = normalizeText(obj['客戶'] !== undefined ? obj['客戶'] : obj.c);
@@ -497,7 +494,7 @@
         dueDateInput.value = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
       }
 
-      async function onPhotoPicked(file) {
+      async function handleImmediateCapture(file) {
         if (isBusy) return;
         if (!file || !file.type.startsWith('image/')) {
           clearPhotoInputs();
@@ -508,20 +505,20 @@
         if (!url) {
           clearPhotoInputs();
           gasPanel.classList.add('open');
-          openCenterModal('尚未設定 GAS Web App 網址，請先於「GAS 設定」填入後再掃描或選照。', 'warn');
+          openCenterModal('尚未設定 GAS Web App 網址，請先於「GAS 設定」填入。', 'warn');
           return;
         }
 
         isBusy = true;
-        openCenterModal('處理中，正在快速辨識配合單欄位...', 'busy');
+        openCenterModal('處理中，拍照完成並直接擷取文字...', 'busy');
         try {
-          const extracted = await fetchTopHeaderFields(file);
-          bindToTargetFields(extracted);
+          const fields = await captureAndExtractText(file);
+          bindExtractedFields(fields);
           isBusy = false;
-          openCenterModal('辨識完成並已帶入欄位（數量已去小數），照片已清除不留底。', 'ok');
+          openCenterModal('文字擷取完成並已帶入欄位（數量已去小數），照片已清除不留底。', 'ok');
         } catch (err) {
           isBusy = false;
-          openCenterModal('辨識失敗：' + (err && err.message ? err.message : String(err)), 'warn');
+          openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           clearPhotoInputs();
           isBusy = false;
@@ -561,7 +558,7 @@
         };
 
         if (!payload['卡號'] && !payload['訂單號碼'] && !payload['品名規格']) {
-          openCenterModal('請先掃描／選照辨識或輸入配合單欄位內容。', 'warn');
+          openCenterModal('請先拍照／選照擷取文字或輸入配合單欄位內容。', 'warn');
           return;
         }
         if (tasks.length === 0) {
@@ -639,11 +636,11 @@
 
       cameraInput.addEventListener('change', (e) => {
         const f = e.target.files && e.target.files[0];
-        if (f) onPhotoPicked(f);
+        if (f) handleImmediateCapture(f);
       });
       photoInput.addEventListener('change', (e) => {
         const f = e.target.files && e.target.files[0];
-        if (f) onPhotoPicked(f);
+        if (f) handleImmediateCapture(f);
       });
 
       qtyInput.addEventListener('blur', () => {

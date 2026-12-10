@@ -236,7 +236,7 @@
 
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">上半部欄位聚焦辨識・照片不留底・數量去小數</span>
+        <span class="meta-note">上半部快速讀數・照片不留底・數量去小數</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -331,8 +331,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v28';
-      const STORAGE_API_KEY = 'prep_api_key_v28';
+      const STORAGE_GAS_URL = 'prep_gas_url_v29';
+      const STORAGE_API_KEY = 'prep_api_key_v29';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
@@ -429,7 +429,7 @@
       }
 
       /**
-       * 步驟一：擷取配合單上半部固定欄位區（約頂部 13% ~ 42% 高度）並壓縮寬度加速傳輸，完成後立即釋放不留底
+       * 步驟一：擷取上半部固定欄位區並壓縮寬度快速辨識，完成後立即釋放不留底
        */
       async function fetchTopHeaderFields(file) {
         const bitmap = await createImageBitmap(file);
@@ -438,13 +438,12 @@
           const sw = bitmap.width;
           const sh = bitmap.height;
 
-          // 上半部欄位區：從 13% 高度開始，擷取約 29% 高度範圍（涵蓋卡號、開單日、客戶名稱、訂單號碼、交貨數量、品名規格、交貨日期）
           const cropX = 0;
           const cropY = Math.max(0, Math.round(sh * 0.13));
           const cropW = sw;
           const cropH = Math.max(1, Math.round(sh * 0.29));
 
-          const maxWidth = 1024;
+          const maxWidth = 960;
           const scale = Math.min(1, maxWidth / cropW);
           const dw = Math.max(1, Math.round(cropW * scale));
           const dh = Math.max(1, Math.round(cropH * scale));
@@ -455,7 +454,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, dw, dh);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
           canvas.width = 0;
           canvas.height = 0;
           base64 = dataUrl.split(',')[1] || '';
@@ -514,7 +513,7 @@
         }
 
         isBusy = true;
-        openCenterModal('處理中，正在辨識上半部欄位...', 'busy');
+        openCenterModal('處理中，正在快速辨識配合單欄位...', 'busy');
         try {
           const extracted = await fetchTopHeaderFields(file);
           bindToTargetFields(extracted);

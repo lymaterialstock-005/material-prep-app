@@ -234,7 +234,7 @@
 
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">拍照／選照即刻擷取・照片不留底・數量去小數</span>
+        <span class="meta-note">橫向紅框順時針轉90度擷取・照片不留底・數量去小數</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -329,8 +329,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v31';
-      const STORAGE_API_KEY = 'prep_api_key_v31';
+      const STORAGE_GAS_URL = 'prep_gas_url_v32';
+      const STORAGE_API_KEY = 'prep_api_key_v32';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
@@ -430,6 +430,9 @@
         photoInput.value = '';
       }
 
+      /**
+       * 針對橫向照片擷取左側紅框欄位區（約寬度 14% ~ 42%），並順時針轉 90 度擺正後送出辨識，完成後立即釋放不留底
+       */
       async function captureAndExtractText(file) {
         const bitmap = await createImageBitmap(file);
         let base64 = '';
@@ -437,23 +440,29 @@
           const sw = bitmap.width;
           const sh = bitmap.height;
 
-          const cropX = 0;
-          const cropY = Math.max(0, Math.round(sh * 0.13));
-          const cropW = sw;
-          const cropH = Math.max(1, Math.round(sh * 0.29));
+          // 原圖橫向：紅框位於左側約 14% ~ 42% 寬度、高度全幅
+          const cropX = Math.max(0, Math.round(sw * 0.14));
+          const cropY = 0;
+          const cropW = Math.max(1, Math.round(sw * 0.28));
+          const cropH = sh;
 
-          const maxWidth = 960;
-          const scale = Math.min(1, maxWidth / cropW);
-          const dw = Math.max(1, Math.round(cropW * scale));
-          const dh = Math.max(1, Math.round(cropH * scale));
+          // 順時針轉 90 度後，原本的 cropH 變成輸出寬度、cropW 變成輸出高度
+          const maxWidth = 1024;
+          const scale = Math.min(1, maxWidth / cropH);
+          const rotW = Math.max(1, Math.round(cropH * scale));
+          const rotH = Math.max(1, Math.round(cropW * scale));
 
           const canvas = document.createElement('canvas');
-          canvas.width = dw;
-          canvas.height = dh;
+          canvas.width = rotW;
+          canvas.height = rotH;
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, dw, dh);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          // 順時針旋轉 90 度
+          ctx.translate(rotW, 0);
+          ctx.rotate(Math.PI / 2);
+          ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, rotH, rotW);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
           canvas.width = 0;
           canvas.height = 0;
           base64 = dataUrl.split(',')[1] || '';
@@ -509,7 +518,7 @@
         }
 
         isBusy = true;
-        openCenterModal('處理中，拍照完成並直接擷取文字...', 'busy');
+        openCenterModal('處理中，正在轉向擷取欄位文字...', 'busy');
         try {
           const fields = await captureAndExtractText(file);
           bindExtractedFields(fields);

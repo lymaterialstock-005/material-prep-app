@@ -103,6 +103,7 @@
       border-radius: 8px;
       background: #ffffff;
       color: #0f172a;
+      min-height: 42px;
     }
     .field input::placeholder {
       color: #94a3b8;
@@ -312,7 +313,7 @@
 
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">全螢幕即時相機・紅框自動調整擷取・日期轉西元 YYYY-MM-DD</span>
+        <span class="meta-note">全螢幕即時相機・紅框自動調整擷取・日期皆用月曆選單（YYYY-MM-DD）</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -328,26 +329,7 @@
         <button type="button" class="btn-sub" id="saveGasBtn">儲存設定</button>
       </div>
 
-      <div class="field">
-        <label for="customerInput">客戶</label>
-        <input type="text" id="customerInput" placeholder="原字照抄" />
-      </div>
-
-      <div class="field">
-        <label for="cardNoInput">卡號</label>
-        <input type="text" id="cardNoInput" placeholder="原字照抄" />
-      </div>
-
-      <div class="field">
-        <label for="orderNoInput">訂單號碼</label>
-        <input type="text" id="orderNoInput" placeholder="原字照抄" />
-      </div>
-
-      <div class="field">
-        <label for="specInput">品名規格</label>
-        <input type="text" id="specInput" placeholder="原字照抄" />
-      </div>
-
+      <!-- 第一列：備料日期，開單日 -->
       <div class="row-2">
         <div class="field">
           <label for="prepDateInput">備料日期</label>
@@ -355,10 +337,35 @@
         </div>
         <div class="field">
           <label for="issueDateInput">開單日</label>
-          <input type="text" id="issueDateInput" placeholder="西元 YYYY-MM-DD" />
+          <input type="date" id="issueDateInput" />
         </div>
       </div>
 
+      <!-- 第二列：客戶，卡號 -->
+      <div class="row-2">
+        <div class="field">
+          <label for="customerInput">客戶</label>
+          <input type="text" id="customerInput" placeholder="原字照抄" />
+        </div>
+        <div class="field">
+          <label for="cardNoInput">卡號</label>
+          <input type="text" id="cardNoInput" placeholder="原字照抄" />
+        </div>
+      </div>
+
+      <!-- 第三列：訂單號碼 -->
+      <div class="field">
+        <label for="orderNoInput">訂單號碼</label>
+        <input type="text" id="orderNoInput" placeholder="原字照抄" />
+      </div>
+
+      <!-- 第四列：品名規格 -->
+      <div class="field">
+        <label for="specInput">品名規格</label>
+        <input type="text" id="specInput" placeholder="原字照抄" />
+      </div>
+
+      <!-- 第五列：數量，交貨日期 -->
       <div class="row-2">
         <div class="field">
           <label for="qtyInput">數量</label>
@@ -366,7 +373,7 @@
         </div>
         <div class="field">
           <label for="dueDateInput">交貨日期</label>
-          <input type="text" id="dueDateInput" placeholder="西元 YYYY-MM-DD" />
+          <input type="date" id="dueDateInput" />
         </div>
       </div>
 
@@ -419,8 +426,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v37';
-      const STORAGE_API_KEY = 'prep_api_key_v37';
+      const STORAGE_GAS_URL = 'prep_gas_url_v38';
+      const STORAGE_API_KEY = 'prep_api_key_v38';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = '';
@@ -449,12 +456,12 @@
       const apiKeyInput = document.getElementById('apiKeyInput');
       const saveGasBtn = document.getElementById('saveGasBtn');
 
+      const prepDateInput = document.getElementById('prepDateInput');
+      const issueDateInput = document.getElementById('issueDateInput');
       const customerInput = document.getElementById('customerInput');
       const cardNoInput = document.getElementById('cardNoInput');
       const orderNoInput = document.getElementById('orderNoInput');
       const specInput = document.getElementById('specInput');
-      const prepDateInput = document.getElementById('prepDateInput');
-      const issueDateInput = document.getElementById('issueDateInput');
       const qtyInput = document.getElementById('qtyInput');
       const dueDateInput = document.getElementById('dueDateInput');
 
@@ -524,7 +531,7 @@
         return `${y}-${pad2(m)}-${pad2(d)}`;
       }
 
-      function normalizeDateToAD(rawVal, refDateStr) {
+      function parseDateToYmd(rawVal, refDateStr) {
         const s = normalizeText(rawVal);
         if (!s) return '';
 
@@ -570,7 +577,7 @@
           }
         }
 
-        return s;
+        return '';
       }
 
       function todayStr() {
@@ -757,20 +764,28 @@
 
       function bindExtractedFields(f) {
         const obj = f || {};
+        const rawPrepDate = normalizeText(obj['備料日期']);
+        const parsedPrepDate = parseDateToYmd(rawPrepDate);
+        if (parsedPrepDate) {
+          prepDateInput.value = parsedPrepDate;
+        } else if (!prepDateInput.value) {
+          prepDateInput.value = todayStr();
+        }
+
         const rawIssueDate = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
-        const normIssueDate = normalizeDateToAD(rawIssueDate);
+        const parsedIssueDate = parseDateToYmd(rawIssueDate);
+        issueDateInput.value = parsedIssueDate || '';
 
         const rawDueDate = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
-        const normDueDate = normalizeDateToAD(rawDueDate, normIssueDate);
+        const parsedDueDate = parseDateToYmd(rawDueDate, parsedIssueDate || prepDateInput.value);
+        dueDateInput.value = parsedDueDate || '';
 
-        issueDateInput.value = normIssueDate;
         customerInput.value = normalizeText(obj['客戶'] !== undefined ? obj['客戶'] : obj.c);
         cardNoInput.value = normalizeText(obj['卡號'] !== undefined ? obj['卡號'] : obj.k);
         orderNoInput.value = normalizeText(obj['訂單號碼'] !== undefined ? obj['訂單號碼'] : obj.o);
         specInput.value = normalizeText(obj['品名規格'] !== undefined ? obj['品名規格'] : obj.s);
         const rawQty = obj['數量'] !== undefined ? obj['數量'] : obj.q;
         qtyInput.value = stripDecimalPart(rawQty);
-        dueDateInput.value = normDueDate;
       }
 
       async function handlePhotoFile(file) {
@@ -803,11 +818,12 @@
       }
 
       function clearAllFieldsAndPhoto() {
+        prepDateInput.value = todayStr();
+        issueDateInput.value = '';
         customerInput.value = '';
         cardNoInput.value = '';
         orderNoInput.value = '';
         specInput.value = '';
-        issueDateInput.value = '';
         qtyInput.value = '';
         dueDateInput.value = '';
         document.querySelectorAll('.task-cb').forEach((cb) => { cb.checked = false; });
@@ -820,16 +836,14 @@
         const cleanQty = stripDecimalPart(qtyInput.value);
         qtyInput.value = cleanQty;
 
-        const normIssueDate = normalizeDateToAD(issueDateInput.value);
-        issueDateInput.value = normIssueDate;
-
-        const normDueDate = normalizeDateToAD(dueDateInput.value, normIssueDate);
-        dueDateInput.value = normDueDate;
+        const normPrepDate = normalizeText(prepDateInput.value) || todayStr();
+        const normIssueDate = normalizeText(issueDateInput.value);
+        const normDueDate = normalizeText(dueDateInput.value);
 
         const payload = {
           action: 'submit',
           apiKey: normalizeText(apiKeyInput.value),
-          '備料日期': normalizeDateToAD(prepDateInput.value) || todayStr(),
+          '備料日期': normPrepDate,
           '開單日': normIssueDate,
           '客戶': normalizeText(customerInput.value),
           '卡號': normalizeText(cardNoInput.value),
@@ -926,17 +940,6 @@
       photoInput.addEventListener('change', (e) => {
         const f = e.target.files && e.target.files[0];
         if (f) handlePhotoFile(f);
-      });
-
-      issueDateInput.addEventListener('blur', () => {
-        issueDateInput.value = normalizeDateToAD(issueDateInput.value);
-        if (dueDateInput.value) {
-          dueDateInput.value = normalizeDateToAD(dueDateInput.value, issueDateInput.value);
-        }
-      });
-
-      dueDateInput.addEventListener('blur', () => {
-        dueDateInput.value = normalizeDateToAD(dueDateInput.value, issueDateInput.value);
       });
 
       qtyInput.addEventListener('blur', () => {

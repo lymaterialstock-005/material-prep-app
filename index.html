@@ -245,7 +245,7 @@
         </div>
         <div class="field">
           <label for="apiKeyInput">API_KEY</label>
-          <input type="password" id="apiKeyInput" placeholder="請輸入 API_KEY" />
+          <input type="password" id="apiKeyInput" placeholder="若後端有啟用 API_KEY 請輸入" />
         </div>
         <button type="button" class="btn-sub" id="saveGasBtn">儲存設定</button>
       </div>
@@ -329,11 +329,11 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v34';
-      const STORAGE_API_KEY = 'prep_api_key_v34';
+      const STORAGE_GAS_URL = 'prep_gas_url_v35';
+      const STORAGE_API_KEY = 'prep_api_key_v35';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
-      const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
+      const DEFAULT_API_KEY = '';
 
       const TASKS_10 = [
         '物料',
@@ -425,12 +425,6 @@
         return `${y}-${pad2(m)}-${pad2(d)}`;
       }
 
-      /**
-       * 將開單日／交貨日期統一轉為西元年月日 YYYY-MM-DD（對齊試算表現有格式）
-       * - 支援民國年（如 115年12月4日、115/12/4、115.12.4）
-       * - 支援西元年（如 2026/12/4、2026-12-04、2026年12月4日）
-       * - 若為缺年份的月/日或月-日（如 12/9、12-9、12月9日），以 refDateStr 推算西元年（跨年月份小於開單月則年份 +1）
-       */
       function normalizeDateToAD(rawVal, refDateStr) {
         const s = normalizeText(rawVal);
         if (!s) return '';
@@ -500,9 +494,6 @@
         photoInput.value = '';
       }
 
-      /**
-       * 不管橫拍或直拍，皆先依 EXIF 轉正再固定擷取紅框欄位區送出辨識，完成後立即釋放不留底
-       */
       async function captureAndExtractText(file) {
         const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
         let base64 = '';
@@ -538,7 +529,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
           canvas.width = 0;
           canvas.height = 0;
           base64 = dataUrl.split(',')[1] || '';
@@ -640,7 +631,7 @@
         const payload = {
           action: 'submit',
           apiKey: normalizeText(apiKeyInput.value),
-          '備料日期': normalizeText(prepDateInput.value) || todayStr(),
+          '備料日期': normalizeDateToAD(prepDateInput.value) || todayStr(),
           '開單日': normIssueDate,
           '客戶': normalizeText(customerInput.value),
           '卡號': normalizeText(cardNoInput.value),

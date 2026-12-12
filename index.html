@@ -172,6 +172,83 @@
       border-bottom: 1px solid #f1f5f9;
     }
 
+    /* 內建即時相機彈窗 */
+    .cam-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 998;
+      background: rgba(15, 23, 42, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .cam-backdrop.show {
+      display: flex;
+    }
+    .cam-panel {
+      width: 100%;
+      max-width: 520px;
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid #334155;
+      color: #ffffff;
+    }
+    .cam-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .cam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-guide {
+      position: absolute;
+      border: 2.5px solid #ef4444;
+      background: rgba(239, 68, 68, 0.08);
+      border-radius: 6px;
+      pointer-events: none;
+      transition: all 0.15s ease;
+    }
+    .cam-hint {
+      font-size: 12px;
+      color: #cbd5e1;
+      text-align: center;
+      margin: 8px 0 10px;
+    }
+    .cam-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-snap {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-cancel-cam {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* 畫面正中央彈窗 */
     .modal-backdrop {
       display: none;
@@ -234,7 +311,7 @@
 
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">橫直拍固定紅框擷取・日期轉西元 YYYY-MM-DD・照片不留底</span>
+        <span class="meta-note">內建即時相機・紅框自動調整擷取・日期轉西元 YYYY-MM-DD</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -294,9 +371,7 @@
     </section>
 
     <div class="mid-bar">
-      <label class="btn-action" for="cameraInput">📷 掃描</label>
-      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden-input" />
-
+      <button type="button" class="btn-action" id="openCameraBtn">📷 掃描</button>
       <label class="btn-action secondary" for="photoInput">🖼️ 選擇照片</label>
       <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
     </div>
@@ -319,6 +394,22 @@
     </section>
   </div>
 
+  <!-- 內建即時相機彈窗 -->
+  <div id="cameraModal" class="cam-backdrop" role="dialog" aria-modal="true" aria-label="即時相機掃描">
+    <div class="cam-panel">
+      <div class="cam-stage" id="camStage">
+        <video id="camVideo" class="cam-video" autoplay playsinline muted></video>
+        <div id="camGuide" class="cam-guide"></div>
+      </div>
+      <div class="cam-hint" id="camHint">將配合單欄位區對齊紅框後直接按「立即擷取」（免按系統確認）</div>
+      <div class="cam-actions">
+        <button type="button" class="btn-snap" id="snapFrameBtn">📸 立即擷取</button>
+        <button type="button" class="btn-cancel-cam" id="closeCameraBtn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 畫面正中央彈窗 -->
   <div id="centerModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div id="modalCard" class="modal-card">
       <h2 id="modalTitle" class="modal-title">提示</h2>
@@ -329,8 +420,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v35';
-      const STORAGE_API_KEY = 'prep_api_key_v35';
+      const STORAGE_GAS_URL = 'prep_gas_url_v36';
+      const STORAGE_API_KEY = 'prep_api_key_v36';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = '';
@@ -350,6 +441,7 @@
 
       let savedCount = 0;
       let isBusy = false;
+      let mediaStream = null;
       const sigSet = new Set();
 
       const toggleGasBtn = document.getElementById('toggleGasBtn');
@@ -367,12 +459,20 @@
       const qtyInput = document.getElementById('qtyInput');
       const dueDateInput = document.getElementById('dueDateInput');
 
-      const cameraInput = document.getElementById('cameraInput');
+      const openCameraBtn = document.getElementById('openCameraBtn');
       const photoInput = document.getElementById('photoInput');
       const tasksGrid = document.getElementById('tasksGrid');
       const resetAllBtn = document.getElementById('resetAllBtn');
       const submitBtn = document.getElementById('submitBtn');
       const logBox = document.getElementById('logBox');
+
+      const cameraModal = document.getElementById('cameraModal');
+      const camStage = document.getElementById('camStage');
+      const camVideo = document.getElementById('camVideo');
+      const camGuide = document.getElementById('camGuide');
+      const camHint = document.getElementById('camHint');
+      const snapFrameBtn = document.getElementById('snapFrameBtn');
+      const closeCameraBtn = document.getElementById('closeCameraBtn');
 
       const centerModal = document.getElementById('centerModal');
       const modalCard = document.getElementById('modalCard');
@@ -490,55 +590,103 @@
       }
 
       function clearPhotoInputs() {
-        cameraInput.value = '';
         photoInput.value = '';
       }
 
-      async function captureAndExtractText(file) {
-        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-        let base64 = '';
-        try {
-          const sw = bitmap.width;
-          const sh = bitmap.height;
+      /**
+       * 依影像寬高比自動計算紅框擷取區域（比例以百分比回傳，供預覽紅框與實際裁切同步）
+       */
+      function computeAutoRedBoxRect(sw, sh) {
+        if (sw > sh) {
+          // 橫向構圖：紅框位於上方約 8% ~ 40% 高度區間、寬度保留 2% 邊界
+          const x = Math.round(sw * 0.02);
+          const y = Math.round(sh * 0.08);
+          const w = Math.max(1, sw - x * 2);
+          const h = Math.max(1, Math.round(sh * 0.32));
+          return { x, y, w, h, leftPct: 2, topPct: 8, widthPct: 96, heightPct: 32 };
+        }
+        // 直向構圖：紅框位於左側約 8% ~ 40% 寬度區間、高度保留 2% 邊界
+        const x = Math.round(sw * 0.08);
+        const y = Math.round(sh * 0.02);
+        const w = Math.max(1, Math.round(sw * 0.32));
+        const h = Math.max(1, sh - y * 2);
+        return { x, y, w, h, leftPct: 8, topPct: 2, widthPct: 32, heightPct: 96 };
+      }
 
-          let cropX = 0;
-          let cropY = 0;
-          let cropW = sw;
-          let cropH = sh;
+      function syncCameraGuideOverlay() {
+        const vw = camVideo.videoWidth || camStage.clientWidth || 4;
+        const vh = camVideo.videoHeight || camStage.clientHeight || 3;
+        const rect = computeAutoRedBoxRect(vw, vh);
 
-          if (sw > sh) {
-            cropX = 0;
-            cropY = Math.max(0, Math.round(sh * 0.10));
-            cropW = sw;
-            cropH = Math.max(1, Math.round(sh * 0.28));
-          } else {
-            cropX = Math.max(0, Math.round(sw * 0.10));
-            cropY = 0;
-            cropW = Math.max(1, Math.round(sw * 0.28));
-            cropH = sh;
-          }
+        // 配合 object-fit: cover 計算可視區域映射
+        const stageW = camStage.clientWidth;
+        const stageH = camStage.clientHeight;
+        if (!stageW || !stageH || !vw || !vh) return;
 
-          const maxDim = 1280;
-          const scale = Math.min(1, maxDim / Math.max(cropW, cropH));
-          const outW = Math.max(1, Math.round(cropW * scale));
-          const outH = Math.max(1, Math.round(cropH * scale));
+        const scale = Math.max(stageW / vw, stageH / vh);
+        const dispW = vw * scale;
+        const dispH = vh * scale;
+        const offsetX = (stageW - dispW) / 2;
+        const offsetY = (stageH - dispH) / 2;
 
-          const canvas = document.createElement('canvas');
-          canvas.width = outW;
-          canvas.height = outH;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
+        const gx = offsetX + rect.x * scale;
+        const gy = offsetY + rect.y * scale;
+        const gw = rect.w * scale;
+        const gh = rect.h * scale;
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          canvas.width = 0;
-          canvas.height = 0;
-          base64 = dataUrl.split(',')[1] || '';
-        } finally {
-          if (typeof bitmap.close === 'function') {
-            bitmap.close();
-          }
+        camGuide.style.left = `${Math.max(0, gx)}px`;
+        camGuide.style.top = `${Math.max(0, gy)}px`;
+        camGuide.style.width = `${Math.min(stageW, gw)}px`;
+        camGuide.style.height = `${Math.min(stageH, gh)}px`;
+      }
+
+      function stopCameraStream() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((track) => {
+            try { track.stop(); } catch (_) {}
+          });
+          mediaStream = null;
+        }
+        camVideo.srcObject = null;
+        cameraModal.classList.remove('show');
+      }
+
+      async function openLiveCamera() {
+        if (isBusy) return;
+        const url = normalizeText(gasUrlInput.value);
+        if (!url) {
+          gasPanel.classList.add('open');
+          openCenterModal('尚未設定 GAS Web App 網址，請先於「GAS 設定」填入。', 'warn');
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          openCenterModal('此瀏覽器不支援內建即時相機，請改用「選擇照片」。', 'warn');
+          return;
         }
 
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            },
+            audio: false
+          });
+          camVideo.srcObject = mediaStream;
+          cameraModal.classList.add('show');
+          camHint.textContent = '將配合單欄位區對齊紅框後直接按「立即擷取」（免按系統確認）';
+          camVideo.onloadedmetadata = () => {
+            syncCameraGuideOverlay();
+          };
+          setTimeout(syncCameraGuideOverlay, 120);
+        } catch (err) {
+          stopCameraStream();
+          openCenterModal('無法開啟相機：' + (err && err.message ? err.message : '請確認相機權限或改用「選擇照片」'), 'warn');
+        }
+      }
+
+      async function sendBase64ToOcr(base64) {
         const url = normalizeText(gasUrlInput.value);
         const resp = await fetch(url, {
           method: 'POST',
@@ -555,6 +703,63 @@
           throw new Error((data && data.error) || '擷取文字失敗');
         }
         return data.fields || {};
+      }
+
+      function renderCroppedToBase64(source, sw, sh) {
+        const box = computeAutoRedBoxRect(sw, sh);
+        const maxDim = 1280;
+        const scale = Math.min(1, maxDim / Math.max(box.w, box.h));
+        const outW = Math.max(1, Math.round(box.w * scale));
+        const outH = Math.max(1, Math.round(box.h * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(source, box.x, box.y, box.w, box.h, 0, 0, outW, outH);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        canvas.width = 0;
+        canvas.height = 0;
+        return dataUrl.split(',')[1] || '';
+      }
+
+      async function captureFromVideoFrame() {
+        if (isBusy) return;
+        const sw = camVideo.videoWidth;
+        const sh = camVideo.videoHeight;
+        if (!sw || !sh) {
+          openCenterModal('相機畫面尚未就緒，請稍候再按「立即擷取」。', 'warn');
+          return;
+        }
+
+        const base64 = renderCroppedToBase64(camVideo, sw, sh);
+        stopCameraStream();
+
+        isBusy = true;
+        openCenterModal('處理中，正在擷取紅框欄位文字...', 'busy');
+        try {
+          const fields = await sendBase64ToOcr(base64);
+          bindExtractedFields(fields);
+          hideCenterModal();
+        } catch (err) {
+          openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
+        } finally {
+          isBusy = false;
+        }
+      }
+
+      async function captureAndExtractFromFile(file) {
+        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        let base64 = '';
+        try {
+          base64 = renderCroppedToBase64(bitmap, bitmap.width, bitmap.height);
+        } finally {
+          if (typeof bitmap.close === 'function') {
+            bitmap.close();
+          }
+        }
+        return sendBase64ToOcr(base64);
       }
 
       function bindExtractedFields(f) {
@@ -575,7 +780,7 @@
         dueDateInput.value = normDueDate;
       }
 
-      async function handleImmediateCapture(file) {
+      async function handlePhotoFile(file) {
         if (isBusy) return;
         if (!file || !file.type.startsWith('image/')) {
           clearPhotoInputs();
@@ -593,7 +798,7 @@
         isBusy = true;
         openCenterModal('處理中，正在擷取紅框欄位文字...', 'busy');
         try {
-          const fields = await captureAndExtractText(file);
+          const fields = await captureAndExtractFromFile(file);
           bindExtractedFields(fields);
           hideCenterModal();
         } catch (err) {
@@ -709,6 +914,14 @@
         if (e.target === centerModal) closeCenterModal();
       });
 
+      openCameraBtn.addEventListener('click', openLiveCamera);
+      snapFrameBtn.addEventListener('click', captureFromVideoFrame);
+      closeCameraBtn.addEventListener('click', stopCameraStream);
+      window.addEventListener('resize', () => {
+        if (cameraModal.classList.contains('show')) syncCameraGuideOverlay();
+      });
+      window.addEventListener('beforeunload', stopCameraStream);
+
       toggleGasBtn.addEventListener('click', () => gasPanel.classList.toggle('open'));
       saveGasBtn.addEventListener('click', () => {
         localStorage.setItem(STORAGE_GAS_URL, normalizeText(gasUrlInput.value));
@@ -717,13 +930,9 @@
         hideCenterModal();
       });
 
-      cameraInput.addEventListener('change', (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (f) handleImmediateCapture(f);
-      });
       photoInput.addEventListener('change', (e) => {
         const f = e.target.files && e.target.files[0];
-        if (f) handleImmediateCapture(f);
+        if (f) handlePhotoFile(f);
       });
 
       issueDateInput.addEventListener('blur', () => {

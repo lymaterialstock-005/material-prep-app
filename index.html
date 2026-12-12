@@ -234,7 +234,7 @@
 
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">橫向紅框順時針轉90度擷取・照片不留底・數量去小數</span>
+        <span class="meta-note">橫直拍固定紅框擷取・日期轉西元 YYYY-MM-DD・照片不留底</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -277,7 +277,7 @@
         </div>
         <div class="field">
           <label for="issueDateInput">開單日</label>
-          <input type="text" id="issueDateInput" placeholder="原字照抄" />
+          <input type="text" id="issueDateInput" placeholder="西元 YYYY-MM-DD" />
         </div>
       </div>
 
@@ -288,7 +288,7 @@
         </div>
         <div class="field">
           <label for="dueDateInput">交貨日期</label>
-          <input type="text" id="dueDateInput" placeholder="原字照抄" />
+          <input type="text" id="dueDateInput" placeholder="西元 YYYY-MM-DD" />
         </div>
       </div>
     </section>
@@ -329,8 +329,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v32';
-      const STORAGE_API_KEY = 'prep_api_key_v32';
+      const STORAGE_GAS_URL = 'prep_gas_url_v34';
+      const STORAGE_API_KEY = 'prep_api_key_v34';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
@@ -410,9 +410,79 @@
         return dotPos === -1 ? s : s.slice(0, dotPos).trim();
       }
 
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function isValidYmd(y, m, d) {
+        if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+        if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+        const dt = new Date(y, m - 1, d);
+        return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+      }
+
+      function formatYmdDash(y, m, d) {
+        return `${y}-${pad2(m)}-${pad2(d)}`;
+      }
+
+      /**
+       * 將開單日／交貨日期統一轉為西元年月日 YYYY-MM-DD（對齊試算表現有格式）
+       * - 支援民國年（如 115年12月4日、115/12/4、115.12.4）
+       * - 支援西元年（如 2026/12/4、2026-12-04、2026年12月4日）
+       * - 若為缺年份的月/日或月-日（如 12/9、12-9、12月9日），以 refDateStr 推算西元年（跨年月份小於開單月則年份 +1）
+       */
+      function normalizeDateToAD(rawVal, refDateStr) {
+        const s = normalizeText(rawVal);
+        if (!s) return '';
+
+        let refYear = new Date().getFullYear();
+        let refMonth = new Date().getMonth() + 1;
+        const refMatch = normalizeText(refDateStr).match(/^(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})日?$/);
+        if (refMatch) {
+          refYear = parseInt(refMatch[1], 10);
+          refMonth = parseInt(refMatch[2], 10);
+        }
+
+        const rocMatch = s.match(/^(?:民國\s*)?(\d{1,3})\s*[年\/\-.]\s*(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})\s*日?$/);
+        if (rocMatch) {
+          const rocYear = parseInt(rocMatch[1], 10);
+          const m = parseInt(rocMatch[2], 10);
+          const d = parseInt(rocMatch[3], 10);
+          const adYear = rocYear + 1911;
+          if (isValidYmd(adYear, m, d)) {
+            return formatYmdDash(adYear, m, d);
+          }
+        }
+
+        const adMatch = s.match(/^(\d{4})\s*[年\/\-.]\s*(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})\s*日?$/);
+        if (adMatch) {
+          const y = parseInt(adMatch[1], 10);
+          const m = parseInt(adMatch[2], 10);
+          const d = parseInt(adMatch[3], 10);
+          if (isValidYmd(y, m, d)) {
+            return formatYmdDash(y, m, d);
+          }
+        }
+
+        const mdMatch = s.match(/^(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})\s*日?$/);
+        if (mdMatch) {
+          const m = parseInt(mdMatch[1], 10);
+          const d = parseInt(mdMatch[2], 10);
+          let y = refYear;
+          if (m < refMonth) {
+            y += 1;
+          }
+          if (isValidYmd(y, m, d)) {
+            return formatYmdDash(y, m, d);
+          }
+        }
+
+        return s;
+      }
+
       function todayStr() {
         const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
       }
 
       function renderTasks() {
@@ -431,38 +501,44 @@
       }
 
       /**
-       * 針對橫向照片擷取左側紅框欄位區（約寬度 14% ~ 42%），並順時針轉 90 度擺正後送出辨識，完成後立即釋放不留底
+       * 不管橫拍或直拍，皆先依 EXIF 轉正再固定擷取紅框欄位區送出辨識，完成後立即釋放不留底
        */
       async function captureAndExtractText(file) {
-        const bitmap = await createImageBitmap(file);
+        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
         let base64 = '';
         try {
           const sw = bitmap.width;
           const sh = bitmap.height;
 
-          // 原圖橫向：紅框位於左側約 14% ~ 42% 寬度、高度全幅
-          const cropX = Math.max(0, Math.round(sw * 0.14));
-          const cropY = 0;
-          const cropW = Math.max(1, Math.round(sw * 0.28));
-          const cropH = sh;
+          let cropX = 0;
+          let cropY = 0;
+          let cropW = sw;
+          let cropH = sh;
 
-          // 順時針轉 90 度後，原本的 cropH 變成輸出寬度、cropW 變成輸出高度
-          const maxWidth = 1024;
-          const scale = Math.min(1, maxWidth / cropH);
-          const rotW = Math.max(1, Math.round(cropH * scale));
-          const rotH = Math.max(1, Math.round(cropW * scale));
+          if (sw > sh) {
+            cropX = 0;
+            cropY = Math.max(0, Math.round(sh * 0.10));
+            cropW = sw;
+            cropH = Math.max(1, Math.round(sh * 0.28));
+          } else {
+            cropX = Math.max(0, Math.round(sw * 0.10));
+            cropY = 0;
+            cropW = Math.max(1, Math.round(sw * 0.28));
+            cropH = sh;
+          }
+
+          const maxDim = 1280;
+          const scale = Math.min(1, maxDim / Math.max(cropW, cropH));
+          const outW = Math.max(1, Math.round(cropW * scale));
+          const outH = Math.max(1, Math.round(cropH * scale));
 
           const canvas = document.createElement('canvas');
-          canvas.width = rotW;
-          canvas.height = rotH;
+          canvas.width = outW;
+          canvas.height = outH;
           const ctx = canvas.getContext('2d');
+          ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
 
-          // 順時針旋轉 90 度
-          ctx.translate(rotW, 0);
-          ctx.rotate(Math.PI / 2);
-          ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, rotH, rotW);
-
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
           canvas.width = 0;
           canvas.height = 0;
           base64 = dataUrl.split(',')[1] || '';
@@ -492,14 +568,20 @@
 
       function bindExtractedFields(f) {
         const obj = f || {};
-        issueDateInput.value = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
+        const rawIssueDate = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
+        const normIssueDate = normalizeDateToAD(rawIssueDate);
+
+        const rawDueDate = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
+        const normDueDate = normalizeDateToAD(rawDueDate, normIssueDate);
+
+        issueDateInput.value = normIssueDate;
         customerInput.value = normalizeText(obj['客戶'] !== undefined ? obj['客戶'] : obj.c);
         cardNoInput.value = normalizeText(obj['卡號'] !== undefined ? obj['卡號'] : obj.k);
         orderNoInput.value = normalizeText(obj['訂單號碼'] !== undefined ? obj['訂單號碼'] : obj.o);
         specInput.value = normalizeText(obj['品名規格'] !== undefined ? obj['品名規格'] : obj.s);
         const rawQty = obj['數量'] !== undefined ? obj['數量'] : obj.q;
         qtyInput.value = stripDecimalPart(rawQty);
-        dueDateInput.value = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
+        dueDateInput.value = normDueDate;
       }
 
       async function handleImmediateCapture(file) {
@@ -518,7 +600,7 @@
         }
 
         isBusy = true;
-        openCenterModal('處理中，正在轉向擷取欄位文字...', 'busy');
+        openCenterModal('處理中，正在擷取紅框欄位文字...', 'busy');
         try {
           const fields = await captureAndExtractText(file);
           bindExtractedFields(fields);
@@ -549,17 +631,23 @@
         const cleanQty = stripDecimalPart(qtyInput.value);
         qtyInput.value = cleanQty;
 
+        const normIssueDate = normalizeDateToAD(issueDateInput.value);
+        issueDateInput.value = normIssueDate;
+
+        const normDueDate = normalizeDateToAD(dueDateInput.value, normIssueDate);
+        dueDateInput.value = normDueDate;
+
         const payload = {
           action: 'submit',
           apiKey: normalizeText(apiKeyInput.value),
           '備料日期': normalizeText(prepDateInput.value) || todayStr(),
-          '開單日': normalizeText(issueDateInput.value),
+          '開單日': normIssueDate,
           '客戶': normalizeText(customerInput.value),
           '卡號': normalizeText(cardNoInput.value),
           '訂單號碼': normalizeText(orderNoInput.value),
           '品名規格': normalizeText(specInput.value),
           '數量': cleanQty,
-          '交貨日期': normalizeText(dueDateInput.value),
+          '交貨日期': normDueDate,
           tasks: tasks
         };
 
@@ -607,7 +695,7 @@
           savedCount += 1;
           const row = document.createElement('div');
           row.className = 'log-row';
-          row.textContent = `#${savedCount} [${payload['備料日期']}] 卡號:${payload['卡號'] || '-'} | 數量:${payload['數量'] || '-'} | ${tasks.join('、')}`;
+          row.textContent = `#${savedCount} [${payload['備料日期']}] 卡號:${payload['卡號'] || '-'} | 交期:${payload['交貨日期'] || '-'} | 數量:${payload['數量'] || '-'} | ${tasks.join('、')}`;
           if (savedCount === 1) {
             logBox.innerHTML = `<div class="meta-note">本次已登記（1 筆）</div>`;
           } else {
@@ -645,6 +733,17 @@
       photoInput.addEventListener('change', (e) => {
         const f = e.target.files && e.target.files[0];
         if (f) handleImmediateCapture(f);
+      });
+
+      issueDateInput.addEventListener('blur', () => {
+        issueDateInput.value = normalizeDateToAD(issueDateInput.value);
+        if (dueDateInput.value) {
+          dueDateInput.value = normalizeDateToAD(dueDateInput.value, issueDateInput.value);
+        }
+      });
+
+      dueDateInput.addEventListener('blur', () => {
+        dueDateInput.value = normalizeDateToAD(dueDateInput.value, issueDateInput.value);
       });
 
       qtyInput.addEventListener('blur', () => {

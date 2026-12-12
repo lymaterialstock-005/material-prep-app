@@ -2,13 +2,13 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>備料即時登記</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 14px 12px 32px;
+      padding: 14px 12px 36px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       background: #f1f5f9;
       color: #0f172a;
@@ -31,11 +31,11 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
     }
-    .mid-bar {
+    .bottom-bar {
       background: #ffffff;
       border-radius: 14px;
       padding: 12px;
-      margin: 14px 0;
+      margin-top: 14px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
       display: grid;
@@ -172,35 +172,27 @@
       border-bottom: 1px solid #f1f5f9;
     }
 
-    /* 內建即時相機彈窗 */
+    /* 全螢幕即時相機（按鈕固定於下方充電口側） */
     .cam-backdrop {
       display: none;
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
       z-index: 998;
-      background: rgba(15, 23, 42, 0.88);
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
+      background: #000000;
+      flex-direction: column;
     }
     .cam-backdrop.show {
       display: flex;
     }
-    .cam-panel {
-      width: 100%;
-      max-width: 520px;
-      background: #0f172a;
-      border-radius: 14px;
-      padding: 12px;
-      border: 1px solid #334155;
-      color: #ffffff;
-    }
     .cam-stage {
       position: relative;
+      flex: 1 1 auto;
       width: 100%;
-      aspect-ratio: 4 / 3;
+      min-height: 0;
       background: #000000;
-      border-radius: 10px;
       overflow: hidden;
     }
     .cam-video {
@@ -215,36 +207,45 @@
       background: rgba(239, 68, 68, 0.08);
       border-radius: 6px;
       pointer-events: none;
-      transition: all 0.15s ease;
+      transition: all 0.12s ease;
+    }
+    .cam-dock {
+      flex: 0 0 auto;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid #334155;
+      padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+      color: #ffffff;
     }
     .cam-hint {
       font-size: 12px;
       color: #cbd5e1;
       text-align: center;
-      margin: 8px 0 10px;
+      margin-bottom: 10px;
     }
     .cam-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.4fr 1fr;
       gap: 10px;
+      max-width: 640px;
+      margin: 0 auto;
     }
     .btn-snap {
-      padding: 11px 14px;
-      border-radius: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
       border: none;
       background: #ef4444;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
     }
     .btn-cancel-cam {
-      padding: 11px 14px;
-      border-radius: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
       border: 1px solid #475569;
       background: #1e293b;
       color: #f8fafc;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -311,7 +312,7 @@
 
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">內建即時相機・紅框自動調整擷取・日期轉西元 YYYY-MM-DD</span>
+        <span class="meta-note">全螢幕即時相機・紅框自動調整擷取・日期轉西元 YYYY-MM-DD</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -368,15 +369,7 @@
           <input type="text" id="dueDateInput" placeholder="西元 YYYY-MM-DD" />
         </div>
       </div>
-    </section>
 
-    <div class="mid-bar">
-      <button type="button" class="btn-action" id="openCameraBtn">📷 掃描</button>
-      <label class="btn-action secondary" for="photoInput">🖼️ 選擇照片</label>
-      <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
-    </div>
-
-    <section class="card">
       <div class="field">
         <label>備料項目（共 10 項）</label>
         <div class="tasks-grid" id="tasksGrid"></div>
@@ -392,16 +385,22 @@
         <div class="meta-note">本次已登記（0 筆）</div>
       </div>
     </section>
+
+    <div class="bottom-bar">
+      <button type="button" class="btn-action" id="openCameraBtn">📷 掃描</button>
+      <label class="btn-action secondary" for="photoInput">🖼️ 選擇照片</label>
+      <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
+    </div>
   </div>
 
-  <!-- 內建即時相機彈窗 -->
+  <!-- 全螢幕即時相機（按鈕固定於下方充電口側） -->
   <div id="cameraModal" class="cam-backdrop" role="dialog" aria-modal="true" aria-label="即時相機掃描">
-    <div class="cam-panel">
-      <div class="cam-stage" id="camStage">
-        <video id="camVideo" class="cam-video" autoplay playsinline muted></video>
-        <div id="camGuide" class="cam-guide"></div>
-      </div>
-      <div class="cam-hint" id="camHint">將配合單欄位區對齊紅框後直接按「立即擷取」（免按系統確認）</div>
+    <div class="cam-stage" id="camStage">
+      <video id="camVideo" class="cam-video" autoplay playsinline muted></video>
+      <div id="camGuide" class="cam-guide"></div>
+    </div>
+    <div class="cam-dock">
+      <div class="cam-hint" id="camHint">對齊紅框後按下方「立即擷取」（免按系統確認）</div>
       <div class="cam-actions">
         <button type="button" class="btn-snap" id="snapFrameBtn">📸 立即擷取</button>
         <button type="button" class="btn-cancel-cam" id="closeCameraBtn">取消</button>
@@ -420,8 +419,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v36';
-      const STORAGE_API_KEY = 'prep_api_key_v36';
+      const STORAGE_GAS_URL = 'prep_gas_url_v37';
+      const STORAGE_API_KEY = 'prep_api_key_v37';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = '';
@@ -593,24 +592,19 @@
         photoInput.value = '';
       }
 
-      /**
-       * 依影像寬高比自動計算紅框擷取區域（比例以百分比回傳，供預覽紅框與實際裁切同步）
-       */
       function computeAutoRedBoxRect(sw, sh) {
         if (sw > sh) {
-          // 橫向構圖：紅框位於上方約 8% ~ 40% 高度區間、寬度保留 2% 邊界
           const x = Math.round(sw * 0.02);
           const y = Math.round(sh * 0.08);
           const w = Math.max(1, sw - x * 2);
           const h = Math.max(1, Math.round(sh * 0.32));
-          return { x, y, w, h, leftPct: 2, topPct: 8, widthPct: 96, heightPct: 32 };
+          return { x, y, w, h };
         }
-        // 直向構圖：紅框位於左側約 8% ~ 40% 寬度區間、高度保留 2% 邊界
         const x = Math.round(sw * 0.08);
         const y = Math.round(sh * 0.02);
         const w = Math.max(1, Math.round(sw * 0.32));
         const h = Math.max(1, sh - y * 2);
-        return { x, y, w, h, leftPct: 8, topPct: 2, widthPct: 32, heightPct: 96 };
+        return { x, y, w, h };
       }
 
       function syncCameraGuideOverlay() {
@@ -618,7 +612,6 @@
         const vh = camVideo.videoHeight || camStage.clientHeight || 3;
         const rect = computeAutoRedBoxRect(vw, vh);
 
-        // 配合 object-fit: cover 計算可視區域映射
         const stageW = camStage.clientWidth;
         const stageH = camStage.clientHeight;
         if (!stageW || !stageH || !vw || !vh) return;
@@ -675,7 +668,7 @@
           });
           camVideo.srcObject = mediaStream;
           cameraModal.classList.add('show');
-          camHint.textContent = '將配合單欄位區對齊紅框後直接按「立即擷取」（免按系統確認）';
+          camHint.textContent = '對齊紅框後按下方「立即擷取」（免按系統確認）';
           camVideo.onloadedmetadata = () => {
             syncCameraGuideOverlay();
           };

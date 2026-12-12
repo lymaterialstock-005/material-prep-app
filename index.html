@@ -197,7 +197,6 @@
       text-align: center;
     }
     .modal-card.warn { border-color: #ef4444; }
-    .modal-card.ok { border-color: #10b981; }
     .modal-card.busy { border-color: #0284c7; }
     .modal-title {
       margin: 0 0 8px;
@@ -206,7 +205,6 @@
       color: #0f172a;
     }
     .modal-card.warn .modal-title { color: #b91c1c; }
-    .modal-card.ok .modal-title { color: #166534; }
     .modal-card.busy .modal-title { color: #0369a1; }
     .modal-body {
       font-size: 14px;
@@ -331,8 +329,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v30';
-      const STORAGE_API_KEY = 'prep_api_key_v30';
+      const STORAGE_GAS_URL = 'prep_gas_url_v31';
+      const STORAGE_API_KEY = 'prep_api_key_v31';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
@@ -385,15 +383,19 @@
       function openCenterModal(message, mode) {
         const isBusyMode = mode === 'busy';
         modalCard.className = 'modal-card' + (mode ? ' ' + mode : '');
-        modalTitle.textContent = isBusyMode ? '處理中' : (mode === 'warn' ? '警語 / 提示' : (mode === 'ok' ? '完成' : '訊息'));
+        modalTitle.textContent = isBusyMode ? '處理中' : '警語 / 提示';
         modalBody.textContent = String(message || '');
         modalOkBtn.classList.toggle('hidden', isBusyMode);
         centerModal.classList.add('show');
       }
 
+      function hideCenterModal() {
+        centerModal.classList.remove('show');
+      }
+
       function closeCenterModal() {
         if (isBusy) return;
-        centerModal.classList.remove('show');
+        hideCenterModal();
       }
 
       function normalizeText(v) {
@@ -428,9 +430,6 @@
         photoInput.value = '';
       }
 
-      /**
-       * 拍照或選照後直接擷取上半部欄位區文字並轉為 JPEG base64，完成後立即釋放不留底
-       */
       async function captureAndExtractText(file) {
         const bitmap = await createImageBitmap(file);
         let base64 = '';
@@ -514,10 +513,8 @@
         try {
           const fields = await captureAndExtractText(file);
           bindExtractedFields(fields);
-          isBusy = false;
-          openCenterModal('文字擷取完成並已帶入欄位（數量已去小數），照片已清除不留底。', 'ok');
+          hideCenterModal();
         } catch (err) {
-          isBusy = false;
           openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           clearPhotoInputs();
@@ -610,10 +607,8 @@
           logBox.appendChild(row);
 
           clearAllFieldsAndPhoto();
-          isBusy = false;
-          openCenterModal('登記完成，已自動清空欄位且照片不留底。', 'ok');
+          hideCenterModal();
         } catch (err) {
-          isBusy = false;
           openCenterModal('送出失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           submitBtn.disabled = false;
@@ -631,7 +626,7 @@
         localStorage.setItem(STORAGE_GAS_URL, normalizeText(gasUrlInput.value));
         localStorage.setItem(STORAGE_API_KEY, normalizeText(apiKeyInput.value));
         gasPanel.classList.remove('open');
-        openCenterModal('已儲存 GAS 設定。', 'ok');
+        hideCenterModal();
       });
 
       cameraInput.addEventListener('change', (e) => {
@@ -649,7 +644,6 @@
 
       resetAllBtn.addEventListener('click', () => {
         clearAllFieldsAndPhoto();
-        openCenterModal('已清空欄位與照片。', 'ok');
       });
       submitBtn.addEventListener('click', submitRecord);
 

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>備料即時登記</title>
   <style>
     * { box-sizing: border-box; }
@@ -184,82 +184,83 @@
       border-bottom: 1px solid #f1f5f9;
     }
 
-    /* 網頁內建即時相機彈窗 */
-    .cam-backdrop {
+    /* 全螢幕網頁內建即時相機 */
+    .cam-fullscreen {
       display: none;
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100dvh;
       z-index: 998;
-      background: rgba(15, 23, 42, 0.72);
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-    .cam-backdrop.show {
-      display: flex;
-    }
-    .cam-card {
-      width: 100%;
-      max-width: 460px;
-      background: #1e293b;
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-      color: #f8fafc;
-    }
-    .cam-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #0f172a;
-      border-radius: 10px;
+      background: #000000;
       overflow: hidden;
     }
+    .cam-fullscreen.show {
+      display: block;
+    }
     #camVideo {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
+    /* 紅框取景區（外側以超大陰影做半透明暗角遮罩，突顯紅框對齊範圍） */
     .roi-guide {
       position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 14%;
-      width: 28%;
-      border: 2px solid #ef4444;
-      background: rgba(239, 68, 68, 0.08);
+      top: 6%;
+      bottom: 18%;
+      left: 16%;
+      width: 34%;
+      border: 2.5px solid #ef4444;
+      border-radius: 6px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
       pointer-events: none;
     }
-    .cam-hint {
-      margin: 10px 0 12px;
+    .cam-top-tip {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      left: 14px;
+      right: 14px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
       font-size: 13px;
-      line-height: 1.45;
-      color: #e2e8f0;
+      font-weight: 600;
       text-align: center;
+      pointer-events: none;
     }
-    .cam-actions {
+    .cam-bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.35));
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 2fr 1fr;
       gap: 10px;
     }
     .btn-snap {
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
       border: none;
       background: #ef4444;
       color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
     }
     .btn-cancel {
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #334155;
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(30, 41, 59, 0.85);
       color: #f8fafc;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -326,7 +327,7 @@
 
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">網頁內建相機・順時針轉90度擷取・照片不留底・數量去小數</span>
+        <span class="meta-note">全螢幕紅框相機・順時針轉90度擷取・照片不留底・數量去小數</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -405,18 +406,14 @@
     </section>
   </div>
 
-  <!-- 網頁內建即時相機彈窗 -->
-  <div id="camModal" class="cam-backdrop" role="dialog" aria-modal="true">
-    <div class="cam-card">
-      <div class="cam-stage">
-        <video id="camVideo" autoplay playsinline muted></video>
-        <div class="roi-guide"></div>
-      </div>
-      <div class="cam-hint">將配合單欄位區對齊紅框後直接按「立即擷取」（免按系統確認）</div>
-      <div class="cam-actions">
-        <button type="button" class="btn-snap" id="snapBtn">📷 立即擷取</button>
-        <button type="button" class="btn-cancel" id="cancelCamBtn">取消</button>
-      </div>
+  <!-- 全螢幕網頁內建即時相機 -->
+  <div id="camModal" class="cam-fullscreen" role="dialog" aria-modal="true">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div id="roiGuide" class="roi-guide"></div>
+    <div class="cam-top-tip">將配合單欄位區對齊紅框後直接按「立即擷取」</div>
+    <div class="cam-bottom-bar">
+      <button type="button" class="btn-snap" id="snapBtn">📷 立即擷取</button>
+      <button type="button" class="btn-cancel" id="cancelCamBtn">取消</button>
     </div>
   </div>
 
@@ -431,8 +428,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v35';
-      const STORAGE_API_KEY = 'prep_api_key_v35';
+      const STORAGE_GAS_URL = 'prep_gas_url_v36';
+      const STORAGE_API_KEY = 'prep_api_key_v36';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
@@ -473,6 +470,7 @@
       const photoInput = document.getElementById('photoInput');
       const camModal = document.getElementById('camModal');
       const camVideo = document.getElementById('camVideo');
+      const roiGuide = document.getElementById('roiGuide');
       const snapBtn = document.getElementById('snapBtn');
       const cancelCamBtn = document.getElementById('cancelCamBtn');
 
@@ -545,12 +543,10 @@
         photoInput.value = '';
       }
 
-      function renderCroppedRotatedBase64(source, sw, sh) {
-        const cropX = Math.max(0, Math.round(sw * 0.14));
-        const cropY = 0;
-        const cropW = Math.max(1, Math.round(sw * 0.28));
-        const cropH = sh;
-
+      /**
+       * 依照指定來源裁切矩形，順時針旋轉 90 度後轉成壓縮 JPEG base64
+       */
+      function renderRectRotatedBase64(source, cropX, cropY, cropW, cropH) {
         const maxWidth = 1024;
         const scale = Math.min(1, maxWidth / cropH);
         const rotW = Math.max(1, Math.round(cropH * scale));
@@ -561,7 +557,7 @@
         canvas.height = rotH;
         const ctx = canvas.getContext('2d');
 
-        // 順時針旋轉 90 度
+        // 順時針旋轉 90 度擺正橫向拍攝的配合單
         ctx.translate(rotW, 0);
         ctx.rotate(Math.PI / 2);
         ctx.drawImage(source, cropX, cropY, cropW, cropH, 0, 0, rotH, rotW);
@@ -570,6 +566,35 @@
         canvas.width = 0;
         canvas.height = 0;
         return dataUrl.split(',')[1] || '';
+      }
+
+      /**
+       * 精準換算全螢幕 object-fit: cover 模式下，畫面紅框對應到原生 video 解析度的裁切座標
+       */
+      function computeVisibleRoiRect() {
+        const vw = camVideo.videoWidth;
+        const vh = camVideo.videoHeight;
+        const vRect = camVideo.getBoundingClientRect();
+        const rRect = roiGuide.getBoundingClientRect();
+
+        const elemW = vRect.width || window.innerWidth;
+        const elemH = vRect.height || window.innerHeight;
+
+        const scale = Math.max(elemW / vw, elemH / vh);
+        const drawnW = vw * scale;
+        const drawnH = vh * scale;
+        const offsetX = (elemW - drawnW) / 2;
+        const offsetY = (elemH - drawnH) / 2;
+
+        const relLeft = rRect.left - vRect.left;
+        const relTop = rRect.top - vRect.top;
+
+        const cropX = Math.max(0, Math.min(vw - 1, Math.round((relLeft - offsetX) / scale)));
+        const cropY = Math.max(0, Math.min(vh - 1, Math.round((relTop - offsetY) / scale)));
+        const cropW = Math.max(1, Math.min(vw - cropX, Math.round(rRect.width / scale)));
+        const cropH = Math.max(1, Math.min(vh - cropY, Math.round(rRect.height / scale)));
+
+        return { cropX, cropY, cropW, cropH };
       }
 
       async function sendOcrBase64(base64) {
@@ -620,8 +645,8 @@
           mediaStream = await navigator.mediaDevices.getUserMedia({
             video: {
               facingMode: { ideal: 'environment' },
-              width: { ideal: 1280 },
-              height: { ideal: 720 }
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
             },
             audio: false
           });
@@ -641,7 +666,8 @@
           return;
         }
 
-        const base64 = renderCroppedRotatedBase64(camVideo, vw, vh);
+        const roi = computeVisibleRoiRect();
+        const base64 = renderRectRotatedBase64(camVideo, roi.cropX, roi.cropY, roi.cropW, roi.cropH);
         stopCameraStream();
 
         isBusy = true;
@@ -677,7 +703,13 @@
         let base64 = '';
         const bitmap = await createImageBitmap(file);
         try {
-          base64 = renderCroppedRotatedBase64(bitmap, bitmap.width, bitmap.height);
+          const sw = bitmap.width;
+          const sh = bitmap.height;
+          const cropX = Math.max(0, Math.round(sw * 0.14));
+          const cropY = 0;
+          const cropW = Math.max(1, Math.round(sw * 0.28));
+          const cropH = sh;
+          base64 = renderRectRotatedBase64(bitmap, cropX, cropY, cropW, cropH);
         } finally {
           if (typeof bitmap.close === 'function') {
             bitmap.close();
@@ -804,9 +836,6 @@
       openCamBtn.addEventListener('click', openBuiltInCamera);
       snapBtn.addEventListener('click', snapFromBuiltInCamera);
       cancelCamBtn.addEventListener('click', stopCameraStream);
-      camModal.addEventListener('click', (e) => {
-        if (e.target === camModal) stopCameraStream();
-      });
 
       photoInput.addEventListener('change', (e) => {
         const f = e.target.files && e.target.files[0];

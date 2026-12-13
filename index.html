@@ -206,7 +206,6 @@
       object-fit: cover;
       display: block;
     }
-    /* 紅框取景區（外側以超大陰影做半透明暗角遮罩，突顯紅框對齊範圍） */
     .roi-guide {
       position: absolute;
       top: 6%;
@@ -327,7 +326,7 @@
 
     <section class="card">
       <div class="top-tools">
-        <span class="meta-note">全螢幕紅框相機・順時針轉90度擷取・照片不留底・數量去小數</span>
+        <span class="meta-note">日期固定 YYYY-MM-DD・全螢幕紅框轉90度擷取・照片不留底</span>
         <button type="button" class="btn-sub" id="toggleGasBtn">GAS 設定</button>
       </div>
 
@@ -366,7 +365,7 @@
         </div>
         <div class="field">
           <label for="issueDateInput">開單日</label>
-          <input type="text" id="issueDateInput" placeholder="原字照抄" />
+          <input type="date" id="issueDateInput" />
         </div>
       </div>
 
@@ -377,7 +376,7 @@
         </div>
         <div class="field">
           <label for="dueDateInput">交貨日期</label>
-          <input type="text" id="dueDateInput" placeholder="原字照抄" />
+          <input type="date" id="dueDateInput" />
         </div>
       </div>
     </section>
@@ -428,8 +427,8 @@
 
   <script>
     (function () {
-      const STORAGE_GAS_URL = 'prep_gas_url_v36';
-      const STORAGE_API_KEY = 'prep_api_key_v36';
+      const STORAGE_GAS_URL = 'prep_gas_url_v37';
+      const STORAGE_API_KEY = 'prep_api_key_v37';
 
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
@@ -515,9 +514,90 @@
         return dotPos === -1 ? s : s.slice(0, dotPos).trim();
       }
 
+      function isValidYmd(y, m, d) {
+        if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+        if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
+      }
+
+      function formatYmd(y, m, d) {
+        if (!isValidYmd(y, m, d)) return '';
+        return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+
       function todayStr() {
         const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return formatYmd(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      }
+
+      /**
+       * 將各種日期字串（西元 YYYY-MM-DD / YYYY/MM/DD、民國 115年12月11日 / 115/12/11、或月/日 12/9）統一轉為 YYYY-MM-DD
+       */
+      function parseToYmd(rawVal, refYmd) {
+        const s = normalizeText(rawVal);
+        if (!s) return '';
+
+        const refParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refYmd || '');
+        const baseYear = refParts ? Number(refParts[1]) : new Date().getFullYear();
+        const baseMonth = refParts ? Number(refParts[2]) : (new Date().getMonth() + 1);
+
+        // 1) 民國年格式：例如 115年12月11日、民國115年12月11日、115/12/11、115.12.11、115-12-11
+        const rocMatch = /(?:民國)?\s*(\d{2,3})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
+        if (rocMatch) {
+          const rocY = Number(rocMatch[1]);
+          const m = Number(rocMatch[2]);
+          const d = Number(rocMatch[3]);
+          if (rocY < 1900) {
+            const adY = rocY + 1911;
+            const res = formatYmd(adY, m, d);
+            if (res) return res;
+          }
+        }
+
+        // 2) 西元年月日格式：例如 2026-12-13、2026/12/13、2026年12月13日、2026.12.13
+        const ymdMatch = /(\d{4})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
+        if (ymdMatch) {
+          const res = formatYmd(Number(ymdMatch[1]), Number(ymdMatch[2]), Number(ymdMatch[3]));
+          if (res) return res;
+        }
+
+        // 3) 8 碼純數字 YYYYMMDD
+        const compact8 = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+        if (compact8) {
+          const res = formatYmd(Number(compact8[1]), Number(compact8[2]), Number(compact8[3]));
+          if (res) return res;
+        }
+
+        // 4) 月/日 或 月-日 或 月月日（例如 12/9、12/8、1/4、12月9日）
+        const mdMatch = /^(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?$/.exec(s);
+        if (mdMatch) {
+          const m = Number(mdMatch[1]);
+          const d = Number(mdMatch[2]);
+          let y = baseYear;
+          if (baseMonth >= 11 && m <= 2) {
+            y = baseYear + 1;
+          }
+          const res = formatYmd(y, m, d);
+          if (res) return res;
+        }
+
+        return '';
+      }
+
+      /**
+       * 登入／初始化時統一轉換並校正三個日期欄位為 YYYY-MM-DD
+       */
+      function normalizeDatesOnLogin() {
+        const defaultToday = todayStr();
+        const normalizedPrep = parseToYmd(prepDateInput.value, defaultToday) || defaultToday;
+        prepDateInput.value = normalizedPrep;
+
+        const normalizedIssue = parseToYmd(issueDateInput.value, normalizedPrep);
+        issueDateInput.value = normalizedIssue;
+
+        const normalizedDue = parseToYmd(dueDateInput.value, normalizedIssue || normalizedPrep);
+        dueDateInput.value = normalizedDue;
       }
 
       function renderTasks() {
@@ -543,9 +623,6 @@
         photoInput.value = '';
       }
 
-      /**
-       * 依照指定來源裁切矩形，順時針旋轉 90 度後轉成壓縮 JPEG base64
-       */
       function renderRectRotatedBase64(source, cropX, cropY, cropW, cropH) {
         const maxWidth = 1024;
         const scale = Math.min(1, maxWidth / cropH);
@@ -557,7 +634,6 @@
         canvas.height = rotH;
         const ctx = canvas.getContext('2d');
 
-        // 順時針旋轉 90 度擺正橫向拍攝的配合單
         ctx.translate(rotW, 0);
         ctx.rotate(Math.PI / 2);
         ctx.drawImage(source, cropX, cropY, cropW, cropH, 0, 0, rotH, rotW);
@@ -568,9 +644,6 @@
         return dataUrl.split(',')[1] || '';
       }
 
-      /**
-       * 精準換算全螢幕 object-fit: cover 模式下，畫面紅框對應到原生 video 解析度的裁切座標
-       */
       function computeVisibleRoiRect() {
         const vw = camVideo.videoWidth;
         const vh = camVideo.videoHeight;
@@ -618,13 +691,22 @@
 
       function bindExtractedFields(f) {
         const obj = f || {};
-        issueDateInput.value = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
+        const prepRef = parseToYmd(prepDateInput.value, todayStr()) || todayStr();
+        prepDateInput.value = prepRef;
+
+        const rawIssue = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
+        const issueYmd = parseToYmd(rawIssue, prepRef);
+        issueDateInput.value = issueYmd;
+
         cardNoInput.value = normalizeText(obj['卡號'] !== undefined ? obj['卡號'] : obj.k);
         orderNoInput.value = normalizeText(obj['訂單號碼'] !== undefined ? obj['訂單號碼'] : obj.o);
         specInput.value = normalizeText(obj['品名規格'] !== undefined ? obj['品名規格'] : obj.s);
+
         const rawQty = obj['數量'] !== undefined ? obj['數量'] : obj.q;
         qtyInput.value = stripDecimalPart(rawQty);
-        dueDateInput.value = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
+
+        const rawDue = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
+        dueDateInput.value = parseToYmd(rawDue, issueYmd || prepRef);
       }
 
       async function openBuiltInCamera() {
@@ -735,26 +817,33 @@
         issueDateInput.value = '';
         qtyInput.value = '';
         dueDateInput.value = '';
+        prepDateInput.value = todayStr();
         document.querySelectorAll('.task-cb').forEach((cb) => { cb.checked = false; });
         clearPhotoInputs();
       }
 
       async function submitRecord() {
         if (isBusy) return;
+        normalizeDatesOnLogin();
+
         const tasks = Array.from(document.querySelectorAll('.task-cb:checked')).map((cb) => cb.value);
         const cleanQty = stripDecimalPart(qtyInput.value);
         qtyInput.value = cleanQty;
 
+        const prepYmd = parseToYmd(prepDateInput.value, todayStr()) || todayStr();
+        const issueYmd = parseToYmd(issueDateInput.value, prepYmd);
+        const dueYmd = parseToYmd(dueDateInput.value, issueYmd || prepYmd);
+
         const payload = {
           action: 'submit',
           apiKey: normalizeText(apiKeyInput.value),
-          '備料日期': normalizeText(prepDateInput.value) || todayStr(),
-          '開單日': normalizeText(issueDateInput.value),
+          '備料日期': prepYmd,
+          '開單日': issueYmd,
           '卡號': normalizeText(cardNoInput.value),
           '訂單號碼': normalizeText(orderNoInput.value),
           '品名規格': normalizeText(specInput.value),
           '數量': cleanQty,
-          '交貨日期': normalizeText(dueDateInput.value),
+          '交貨日期': dueYmd,
           tasks: tasks
         };
 
@@ -829,6 +918,7 @@
       saveGasBtn.addEventListener('click', () => {
         localStorage.setItem(STORAGE_GAS_URL, normalizeText(gasUrlInput.value));
         localStorage.setItem(STORAGE_API_KEY, normalizeText(apiKeyInput.value));
+        normalizeDatesOnLogin();
         gasPanel.classList.remove('open');
         hideCenterModal();
       });
@@ -854,7 +944,7 @@
       renderTasks();
       gasUrlInput.value = localStorage.getItem(STORAGE_GAS_URL) || DEFAULT_GAS_URL;
       apiKeyInput.value = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_KEY;
-      prepDateInput.value = todayStr();
+      normalizeDatesOnLogin();
     })();
   </script>
 </body>

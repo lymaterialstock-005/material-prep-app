@@ -8,7 +8,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 14px 12px 32px;
+      padding: 8px 10px 16px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       background: #f1f5f9;
       color: #0f172a;
@@ -18,42 +18,43 @@
       margin: 0 auto;
     }
     .page-title {
-      margin: 4px 0 14px;
+      margin: 0 0 8px;
       text-align: center;
-      font-size: 22px;
+      font-size: 19px;
       font-weight: 800;
       color: #0f172a;
+      line-height: 1.25;
     }
     .card {
       background: #ffffff;
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
     }
     .mid-bar {
       background: #ffffff;
-      border-radius: 14px;
-      padding: 12px;
-      margin: 14px 0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
     .btn-action {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       width: 100%;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 9px 10px;
+      border-radius: 9px;
       border: 1px solid #0369a1;
       background: #0284c7;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -62,8 +63,8 @@
       border-color: #0f766e;
     }
     .btn-sub {
-      padding: 9px 12px;
-      border-radius: 9px;
+      padding: 7px 10px;
+      border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #1e293b;
@@ -73,8 +74,8 @@
     }
     .btn-primary {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
       border: 1px solid #1d4ed8;
       background: #2563eb;
       color: #ffffff;
@@ -83,27 +84,29 @@
       cursor: pointer;
     }
     .field {
-      margin-bottom: 12px;
+      margin-bottom: 7px;
     }
     .field:last-child {
       margin-bottom: 0;
     }
     .field label {
       display: block;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: #1e293b;
-      margin-bottom: 5px;
+      margin-bottom: 3px;
+      line-height: 1.2;
     }
     .field input[type="text"],
     .field input[type="date"] {
       width: 100%;
-      padding: 10px 12px;
-      font-size: 15px;
+      padding: 7px 10px;
+      font-size: 14px;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border-radius: 7px;
       background: #ffffff;
       color: #0f172a;
+      line-height: 1.25;
     }
     .field input::placeholder {
       color: #94a3b8;
@@ -111,8 +114,8 @@
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 7px;
     }
     .row-2:last-child {
       margin-bottom: 0;
@@ -121,40 +124,32 @@
       margin-bottom: 0;
     }
     @media (max-width: 420px) {
-      .row-2 { grid-template-columns: 1fr; }
+      .row-2 { grid-template-columns: 1fr 1fr; }
     }
     .tasks-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin: 6px 0 14px;
+      gap: 5px;
+      margin: 4px 0 8px;
     }
     .task-item {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 10px;
+      gap: 6px;
+      padding: 6px 8px;
       border: 1px solid #cbd5e1;
-      border-radius: 9px;
+      border-radius: 7px;
       background: #f8fafc;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      line-height: 1.2;
     }
     .task-item input {
-      width: 17px;
-      height: 17px;
+      width: 15px;
+      height: 15px;
       margin: 0;
       flex-shrink: 0;
-    }
-    .top-tools {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #f1f5f9;
     }
     .meta-note {
       font-size: 12px;
@@ -162,14 +157,14 @@
     }
     .hidden-input { display: none; }
     .log-box {
-      margin-top: 14px;
-      padding-top: 10px;
+      margin-top: 8px;
+      padding-top: 6px;
       border-top: 1px solid #e2e8f0;
       font-size: 12px;
       color: #334155;
     }
     .log-row {
-      padding: 5px 0;
+      padding: 3px 0;
       border-bottom: 1px solid #f1f5f9;
     }
 
@@ -197,27 +192,12 @@
     }
     .roi-guide {
       position: absolute;
-      top: 6%;
-      bottom: 18%;
-      left: 16%;
-      width: 34%;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 50%;
       border: 2.5px solid #ef4444;
-      border-radius: 6px;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
-      pointer-events: none;
-    }
-    .cam-top-tip {
-      position: absolute;
-      top: max(14px, env(safe-area-inset-top));
-      left: 14px;
-      right: 14px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      color: #f8fafc;
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
       pointer-events: none;
     }
     .cam-bottom-bar {
@@ -230,6 +210,7 @@
       display: grid;
       grid-template-columns: 2fr 1fr;
       gap: 10px;
+      z-index: 2;
     }
     .btn-snap {
       padding: 14px 16px;
@@ -314,10 +295,6 @@
     <h1 class="page-title">備料即時登記</h1>
 
     <section class="card">
-      <div class="top-tools">
-        <span class="meta-note">全螢幕紅框轉90度擷取・送出時統一轉 YYYY-MM-DD・照片不留底</span>
-      </div>
-
       <div class="row-2">
         <div class="field">
           <label for="cardNoInput">卡號</label>
@@ -369,7 +346,7 @@
         <div class="tasks-grid" id="tasksGrid"></div>
       </div>
 
-      <div style="margin-bottom: 10px;">
+      <div style="margin-bottom: 6px;">
         <button type="button" class="btn-sub" style="width: 100%;" id="resetAllBtn">清空重填</button>
       </div>
 
@@ -385,7 +362,6 @@
   <div id="camModal" class="cam-fullscreen" role="dialog" aria-modal="true">
     <video id="camVideo" autoplay playsinline muted></video>
     <div id="roiGuide" class="roi-guide"></div>
-    <div class="cam-top-tip">將配合單欄位區對齊紅框後直接按「立即擷取」</div>
     <div class="cam-bottom-bar">
       <button type="button" class="btn-snap" id="snapBtn">📷 立即擷取</button>
       <button type="button" class="btn-cancel" id="cancelCamBtn">取消</button>
@@ -499,14 +475,20 @@
       }
 
       /**
-       * 僅在按下送出登記時轉換為西元 YYYY-MM-DD：
-       * - 4 碼西元年（如 2026/12/08、2026-12-08）直接轉 YYYY-MM-DD
-       * - 2~3 碼民國年（如 115年12月8日、115/12/08）加 1911 轉 YYYY-MM-DD
-       * - 僅月/日（如 1/7、12/8）依基準日期年份判斷（開單月 >= 11 且目標月 <= 2 時進位至隔年）
+       * 送出時統一轉西元 YYYY-MM-DD（防重複加 1911）：
+       * 1) 已是 YYYY-MM-DD -> 原樣回傳
+       * 2) 4 碼西元年 -> 直接轉 YYYY-MM-DD
+       * 3) 明確民國年（含「民國」或 2~3 碼年）-> +1911 轉 YYYY-MM-DD
+       * 4) 僅月/日（如 1/7）-> 依基準年判斷，若開單月 >= 11 且目標月 <= 2 則進位至隔年
        */
       function convertDateOnSubmit(rawVal, refYmd) {
         const s = normalizeText(rawVal);
         if (!s) return '';
+
+        const exactIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+        if (exactIso) {
+          return formatYmd(Number(exactIso[1]), Number(exactIso[2]), Number(exactIso[3])) || s;
+        }
 
         const refMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refYmd || '');
         const baseYear = refMatch ? Number(refMatch[1]) : Number(todayYmd().slice(0, 4));
@@ -632,9 +614,6 @@
         return data.fields || {};
       }
 
-      /**
-       * 前端不做日期轉換：僅在辨識出合法 YYYY-MM-DD 時填入 date 欄位，不主動推算或改寫日期
-       */
       function bindExtractedFields(f) {
         const obj = f || {};
         const rawIssue = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
@@ -720,9 +699,9 @@
         try {
           const sw = bitmap.width;
           const sh = bitmap.height;
-          const cropX = Math.max(0, Math.round(sw * 0.14));
+          const cropX = 0;
           const cropY = 0;
-          const cropW = Math.max(1, Math.round(sw * 0.28));
+          const cropW = Math.max(1, Math.round(sw * 0.5));
           const cropH = sh;
           base64 = renderRectRotatedBase64(bitmap, cropX, cropY, cropW, cropH);
         } finally {
@@ -755,9 +734,6 @@
         clearPhotoInputs();
       }
 
-      /**
-       * 按下送出登記時才統一轉換三個日期為西元 YYYY-MM-DD
-       */
       async function submitRecord() {
         if (isBusy) return;
 

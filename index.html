@@ -108,6 +108,35 @@
       color: #0f172a;
       line-height: 1.25;
     }
+    .due-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .due-wrap input[type="text"] {
+      padding-right: 34px;
+    }
+    .due-cal-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      padding: 4px 6px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .due-picker-hidden {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
     .field input::placeholder {
       color: #94a3b8;
     }
@@ -329,7 +358,11 @@
         </div>
         <div class="field">
           <label for="dueDateInput">交貨日期</label>
-          <input type="date" id="dueDateInput" />
+          <div class="due-wrap">
+            <input type="text" id="dueDateInput" placeholder="打字輸入或點日曆" />
+            <button type="button" class="due-cal-btn" id="dueCalBtn" aria-label="開啟交貨日期月曆">📅</button>
+            <input type="date" id="dueDatePicker" class="due-picker-hidden" tabindex="-1" />
+          </div>
         </div>
       </div>
     </section>
@@ -342,7 +375,7 @@
 
     <section class="card">
       <div class="field">
-        <label>備料項目（共 10 項）</label>
+        <label>備料項目（共 11 項）</label>
         <div class="tasks-grid" id="tasksGrid"></div>
       </div>
 
@@ -382,13 +415,14 @@
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
 
-      const TASKS_10 = [
+      const TASKS_11 = [
         '物料',
         '物料分條',
         '備料切膠',
         '備膠貼合',
         '備料整平',
         '備料印刷',
+        '備料送CNC',
         '印刷入料',
         '導電泡棉入料',
         '泡棉送剖',
@@ -407,6 +441,8 @@
       const issueDateInput = document.getElementById('issueDateInput');
       const qtyInput = document.getElementById('qtyInput');
       const dueDateInput = document.getElementById('dueDateInput');
+      const dueCalBtn = document.getElementById('dueCalBtn');
+      const dueDatePicker = document.getElementById('dueDatePicker');
 
       const openCamBtn = document.getElementById('openCamBtn');
       const photoInput = document.getElementById('photoInput');
@@ -474,13 +510,6 @@
         return formatYmd(d.getFullYear(), d.getMonth() + 1, d.getDate());
       }
 
-      /**
-       * 送出時統一轉西元 YYYY-MM-DD（防重複加 1911）：
-       * 1) 已是 YYYY-MM-DD -> 原樣回傳
-       * 2) 4 碼西元年 -> 直接轉 YYYY-MM-DD
-       * 3) 明確民國年（含「民國」或 2~3 碼年）-> +1911 轉 YYYY-MM-DD
-       * 4) 僅月/日（如 1/7）-> 依基準年判斷，若開單月 >= 11 且目標月 <= 2 則進位至隔年
-       */
       function convertDateOnSubmit(rawVal, refYmd) {
         const s = normalizeText(rawVal);
         if (!s) return '';
@@ -523,12 +552,19 @@
           return formatYmd(y, m, d);
         }
 
-        return '';
+        return s;
+      }
+
+      function autoClosePicker(el) {
+        if (!el) return;
+        setTimeout(() => {
+          try { el.blur(); } catch (e) {}
+        }, 0);
       }
 
       function renderTasks() {
         tasksGrid.innerHTML = '';
-        TASKS_10.forEach((name) => {
+        TASKS_11.forEach((name) => {
           const lbl = document.createElement('label');
           lbl.className = 'task-item';
           lbl.innerHTML = `<input type="checkbox" class="task-cb" value="${name}" /><span>${name}</span>`;
@@ -629,7 +665,7 @@
         qtyInput.value = stripDecimalPart(rawQty);
 
         const rawDue = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
-        if (/^\d{4}-\d{2}-\d{2}$/.test(rawDue)) {
+        if (rawDue) {
           dueDateInput.value = rawDue;
         }
       }
@@ -729,6 +765,7 @@
         issueDateInput.value = '';
         qtyInput.value = '';
         dueDateInput.value = '';
+        dueDatePicker.value = '';
         prepDateInput.value = todayYmd();
         document.querySelectorAll('.task-cb').forEach((cb) => { cb.checked = false; });
         clearPhotoInputs();
@@ -781,7 +818,7 @@
           payload['卡號'].toUpperCase(),
           payload['訂單號碼'].toUpperCase(),
           payload['數量'].toUpperCase(),
-          TASKS_10.map((t) => (tasks.includes(t) ? 'V' : '')).join(',')
+          TASKS_11.map((t) => (tasks.includes(t) ? 'V' : '')).join(',')
         ].join('||');
 
         if (sigSet.has(sig)) {
@@ -825,6 +862,29 @@
           isBusy = false;
         }
       }
+
+      // 三個月曆選取後自動關閉
+      prepDateInput.addEventListener('change', () => autoClosePicker(prepDateInput));
+      issueDateInput.addEventListener('change', () => autoClosePicker(issueDateInput));
+
+      dueCalBtn.addEventListener('click', () => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dueDateInput.value.trim())) {
+          dueDatePicker.value = dueDateInput.value.trim();
+        }
+        if (typeof dueDatePicker.showPicker === 'function') {
+          dueDatePicker.showPicker();
+        } else {
+          dueDatePicker.focus();
+          dueDatePicker.click();
+        }
+      });
+
+      dueDatePicker.addEventListener('change', () => {
+        if (dueDatePicker.value) {
+          dueDateInput.value = dueDatePicker.value;
+        }
+        autoClosePicker(dueDatePicker);
+      });
 
       modalOkBtn.addEventListener('click', closeCenterModal);
       centerModal.addEventListener('click', (e) => {

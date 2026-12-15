@@ -17,13 +17,47 @@
       max-width: 640px;
       margin: 0 auto;
     }
-    .page-title {
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin: 0 0 8px;
+    }
+    .header-spacer {
+      width: 84px;
+      flex-shrink: 0;
+    }
+    .page-title {
+      margin: 0;
+      flex: 1;
       text-align: center;
       font-size: 19px;
       font-weight: 800;
       color: #0f172a;
       line-height: 1.25;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .lang-btn.active {
+      background: #0f172a;
+      color: #ffffff;
     }
     .card {
       background: #ffffff;
@@ -154,6 +188,7 @@
     }
     @media (max-width: 420px) {
       .row-2 { grid-template-columns: 1fr 1fr; }
+      .header-spacer { width: 68px; }
     }
     .tasks-grid {
       display: grid;
@@ -321,43 +356,50 @@
 </head>
 <body>
   <div class="page">
-    <h1 class="page-title">備料即時登記</h1>
+    <div class="header-bar">
+      <div class="header-spacer"></div>
+      <h1 class="page-title" id="pageTitle">備料即時登記</h1>
+      <div class="lang-switch" role="group" aria-label="語言切換">
+        <button type="button" class="lang-btn active" id="langZhBtn" data-lang="zh">繁中</button>
+        <button type="button" class="lang-btn" id="langViBtn" data-lang="vi">Việt</button>
+      </div>
+    </div>
 
     <section class="card">
       <div class="row-2">
         <div class="field">
-          <label for="cardNoInput">卡號</label>
+          <label for="cardNoInput" id="cardNoLabel">卡號</label>
           <input type="text" id="cardNoInput" placeholder="原字照抄" />
         </div>
         <div class="field">
-          <label for="orderNoInput">訂單號碼</label>
+          <label for="orderNoInput" id="orderNoLabel">訂單號碼</label>
           <input type="text" id="orderNoInput" placeholder="原字照抄" />
         </div>
       </div>
 
       <div class="field">
-        <label for="specInput">品名規格</label>
+        <label for="specInput" id="specLabel">品名規格</label>
         <input type="text" id="specInput" placeholder="原字照抄" />
       </div>
 
       <div class="row-2">
         <div class="field">
-          <label for="prepDateInput">備料日期</label>
+          <label for="prepDateInput" id="prepDateLabel">備料日期</label>
           <input type="date" id="prepDateInput" />
         </div>
         <div class="field">
-          <label for="issueDateInput">開單日</label>
+          <label for="issueDateInput" id="issueDateLabel">開單日</label>
           <input type="date" id="issueDateInput" />
         </div>
       </div>
 
       <div class="row-2">
         <div class="field">
-          <label for="qtyInput">數量</label>
+          <label for="qtyInput" id="qtyLabel">數量</label>
           <input type="text" id="qtyInput" placeholder="自動剪除小數點後數字" />
         </div>
         <div class="field">
-          <label for="dueDateInput">交貨日期</label>
+          <label for="dueDateInput" id="dueDateLabel">交貨日期</label>
           <div class="due-wrap">
             <input type="text" id="dueDateInput" placeholder="打字輸入或點日曆" />
             <button type="button" class="due-cal-btn" id="dueCalBtn" aria-label="開啟交貨日期月曆">📅</button>
@@ -369,13 +411,13 @@
 
     <div class="mid-bar">
       <button type="button" class="btn-action" id="openCamBtn">📷 掃描</button>
-      <label class="btn-action secondary" for="photoInput">🖼️ 選擇照片</label>
+      <label class="btn-action secondary" for="photoInput" id="pickPhotoLabel">🖼️ 選擇照片</label>
       <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
     </div>
 
     <section class="card">
       <div class="field">
-        <label>備料項目（共 11 項）</label>
+        <label id="tasksLabel">備料項目（共 11 項）</label>
         <div class="tasks-grid" id="tasksGrid"></div>
       </div>
 
@@ -386,7 +428,7 @@
       <button type="button" class="btn-primary" id="submitBtn">送出登記</button>
 
       <div class="log-box" id="logBox">
-        <div class="meta-note">本次已登記（0 筆）</div>
+        <div class="meta-note" id="logSummaryText">本次已登記（0 筆）</div>
       </div>
     </section>
   </div>
@@ -416,23 +458,115 @@
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
 
       const TASKS_11 = [
-        '物料',
-        '物料分條',
-        '備料切膠',
-        '備膠貼合',
-        '備料整平',
-        '備料印刷',
-        '備料送CNC',
-        '印刷入料',
-        '導電泡棉入料',
-        '泡棉送剖',
-        '叫料'
+        { key: '物料', zh: '物料', vi: 'Vật liệu' },
+        { key: '物料分條', zh: '物料分條', vi: 'Xẻ cuộn vật liệu' },
+        { key: '備料切膠', zh: '備料切膠', vi: 'Cắt keo chuẩn bị' },
+        { key: '備膠貼合', zh: '備膠貼合', vi: 'Dán ghép keo' },
+        { key: '備料整平', zh: '備料整平', vi: 'Cán phẳng vật liệu' },
+        { key: '備料印刷', zh: '備料印刷', vi: 'In chuẩn bị' },
+        { key: '備料送CNC', zh: '備料送CNC', vi: 'Chuyển gia công CNC' },
+        { key: '印刷入料', zh: '印刷入料', vi: 'Nhập liệu in' },
+        { key: '導電泡棉入料', zh: '導電泡棉入料', vi: 'Nhập xốp dẫn điện' },
+        { key: '泡棉送剖', zh: '泡棉送剖', vi: 'Chuyển xẻ/lạng xốp' },
+        { key: '叫料', zh: '叫料', vi: 'Gọi liệu' }
       ];
 
+      const I18N = {
+        zh: {
+          htmlLang: 'zh-Hant',
+          pageTitle: '備料即時登記',
+          cardNoLabel: '卡號',
+          orderNoLabel: '訂單號碼',
+          specLabel: '品名規格',
+          prepDateLabel: '備料日期',
+          issueDateLabel: '開單日',
+          qtyLabel: '數量',
+          dueDateLabel: '交貨日期',
+          copyPlaceholder: '原字照抄',
+          qtyPlaceholder: '自動剪除小數點後數字',
+          duePlaceholder: '打字輸入或點日曆',
+          openCamBtn: '📷 掃描',
+          pickPhotoLabel: '🖼️ 選擇照片',
+          tasksLabel: '備料項目（共 11 項）',
+          resetAllBtn: '清空重填',
+          submitBtn: '送出登記',
+          snapBtn: '📷 立即擷取',
+          cancelCamBtn: '取消',
+          modalTitleBusy: '處理中',
+          modalTitleWarn: '警語 / 提示',
+          modalOkBtn: '確定',
+          logCount: (n) => `本次已登記（${n} 筆）`,
+          logItem: (idx, item) => `#${idx} [${item.prepDate}] 卡號:${item.cardNo || '-'} | 交期:${item.dueDate || '-'} | 數量:${item.qty || '-'} | ${item.tasksDisplay}`,
+          noCamSupport: '此瀏覽器不支援網頁內建相機，請改用「選擇照片」。',
+          camFail: '無法啟動網頁內建相機，請確認相機權限或改用「選擇照片」。',
+          camNotReady: '相機畫面尚未就緒，請稍候再按「立即擷取」。',
+          ocrBusy: '處理中，正在擷取紅框欄位文字...',
+          ocrFailPrefix: '擷取失敗：',
+          invalidImage: '請選擇有效的圖片檔案。',
+          missingContent: '請先掃描／選照擷取文字或輸入配合單欄位內容。',
+          missingTask: '請至少勾選一項備料項目。',
+          duplicateMsg: '此筆資料已登記過，已阻擋重複送出。',
+          submitBusy: '處理中，正在登記資料...',
+          submitFailPrefix: '送出失敗：'
+        },
+        vi: {
+          htmlLang: 'vi',
+          pageTitle: 'Đăng ký chuẩn bị vật tư',
+          cardNoLabel: 'Số thẻ (卡號)',
+          orderNoLabel: 'Số đơn hàng (訂單)',
+          specLabel: 'Quy cách sản phẩm',
+          prepDateLabel: 'Ngày chuẩn bị',
+          issueDateLabel: 'Ngày lập phiếu',
+          qtyLabel: 'Số lượng',
+          dueDateLabel: 'Ngày giao hàng',
+          copyPlaceholder: 'Nhập đúng chữ gốc',
+          qtyPlaceholder: 'Tự bỏ phần sau dấu thập phân',
+          duePlaceholder: 'Gõ chữ hoặc chọn lịch',
+          openCamBtn: '📷 Quét',
+          pickPhotoLabel: '🖼️ Chọn ảnh',
+          tasksLabel: 'Hạng mục chuẩn bị (11 mục)',
+          resetAllBtn: 'Xóa trắng',
+          submitBtn: 'Gửi đăng ký',
+          snapBtn: '📷 Chụp ngay',
+          cancelCamBtn: 'Hủy',
+          modalTitleBusy: 'Đang xử lý',
+          modalTitleWarn: 'Cảnh báo / Thông báo',
+          modalOkBtn: 'Đồng ý',
+          logCount: (n) => `Đã đăng ký lần này (${n} mục)`,
+          logItem: (idx, item) => `#${idx} [${item.prepDate}] Thẻ:${item.cardNo || '-'} | Giao:${item.dueDate || '-'} | SL:${item.qty || '-'} | ${item.tasksDisplay}`,
+          noCamSupport: 'Trình duyệt không hỗ trợ camera trực tiếp, hãy dùng "Chọn ảnh".',
+          camFail: 'Không mở được camera, hãy kiểm tra quyền camera hoặc dùng "Chọn ảnh".',
+          camNotReady: 'Hình ảnh camera chưa sẵn sàng, vui lòng chờ rồi bấm "Chụp ngay".',
+          ocrBusy: 'Đang xử lý, đang đọc chữ trong khung đỏ...',
+          ocrFailPrefix: 'Nhận diện thất bại: ',
+          invalidImage: 'Vui lòng chọn tệp hình ảnh hợp lệ.',
+          missingContent: 'Vui lòng quét/chọn ảnh hoặc nhập thông tin phiếu trước.',
+          missingTask: 'Vui lòng chọn ít nhất một hạng mục chuẩn bị.',
+          duplicateMsg: 'Dữ liệu này đã được đăng ký, đã chặn gửi trùng.',
+          submitBusy: 'Đang xử lý, đang lưu dữ liệu...',
+          submitFailPrefix: 'Gửi thất bại: '
+        }
+      };
+
+      let currentLang = 'zh';
       let savedCount = 0;
       let isBusy = false;
       let mediaStream = null;
       const sigSet = new Set();
+      const savedLogs = [];
+
+      const langZhBtn = document.getElementById('langZhBtn');
+      const langViBtn = document.getElementById('langViBtn');
+      const pageTitle = document.getElementById('pageTitle');
+      const cardNoLabel = document.getElementById('cardNoLabel');
+      const orderNoLabel = document.getElementById('orderNoLabel');
+      const specLabel = document.getElementById('specLabel');
+      const prepDateLabel = document.getElementById('prepDateLabel');
+      const issueDateLabel = document.getElementById('issueDateLabel');
+      const qtyLabel = document.getElementById('qtyLabel');
+      const dueDateLabel = document.getElementById('dueDateLabel');
+      const pickPhotoLabel = document.getElementById('pickPhotoLabel');
+      const tasksLabel = document.getElementById('tasksLabel');
 
       const cardNoInput = document.getElementById('cardNoInput');
       const orderNoInput = document.getElementById('orderNoInput');
@@ -463,10 +597,85 @@
       const modalBody = document.getElementById('modalBody');
       const modalOkBtn = document.getElementById('modalOkBtn');
 
+      function t() {
+        return I18N[currentLang] || I18N.zh;
+      }
+
+      function formatTasksDisplay(taskKeys) {
+        return taskKeys.map((k) => {
+          const found = TASKS_11.find((item) => item.key === k);
+          return found ? (found[currentLang] || found.zh) : k;
+        }).join('、');
+      }
+
+      function renderLogs() {
+        const dict = t();
+        logBox.innerHTML = `<div class="meta-note" id="logSummaryText">${dict.logCount(savedCount)}</div>`;
+        savedLogs.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'log-row';
+          row.textContent = dict.logItem(idx + 1, {
+            ...item,
+            tasksDisplay: formatTasksDisplay(item.tasks)
+          });
+          logBox.appendChild(row);
+        });
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === 'vi' ? 'vi' : 'zh';
+        const dict = t();
+        document.documentElement.lang = dict.htmlLang;
+        document.title = dict.pageTitle;
+
+        langZhBtn.classList.toggle('active', currentLang === 'zh');
+        langViBtn.classList.toggle('active', currentLang === 'vi');
+
+        pageTitle.textContent = dict.pageTitle;
+        cardNoLabel.textContent = dict.cardNoLabel;
+        orderNoLabel.textContent = dict.orderNoLabel;
+        specLabel.textContent = dict.specLabel;
+        prepDateLabel.textContent = dict.prepDateLabel;
+        issueDateLabel.textContent = dict.issueDateLabel;
+        qtyLabel.textContent = dict.qtyLabel;
+        dueDateLabel.textContent = dict.dueDateLabel;
+
+        cardNoInput.placeholder = dict.copyPlaceholder;
+        orderNoInput.placeholder = dict.copyPlaceholder;
+        specInput.placeholder = dict.copyPlaceholder;
+        qtyInput.placeholder = dict.qtyPlaceholder;
+        dueDateInput.placeholder = dict.duePlaceholder;
+
+        openCamBtn.textContent = dict.openCamBtn;
+        pickPhotoLabel.textContent = dict.pickPhotoLabel;
+        tasksLabel.textContent = dict.tasksLabel;
+        resetAllBtn.textContent = dict.resetAllBtn;
+        submitBtn.textContent = dict.submitBtn;
+        snapBtn.textContent = dict.snapBtn;
+        cancelCamBtn.textContent = dict.cancelCamBtn;
+        modalOkBtn.textContent = dict.modalOkBtn;
+
+        document.querySelectorAll('.task-item .task-text').forEach((span) => {
+          const k = span.getAttribute('data-task-key');
+          const found = TASKS_11.find((item) => item.key === k);
+          if (found) {
+            span.textContent = found[currentLang] || found.zh;
+          }
+        });
+
+        if (centerModal.classList.contains('show')) {
+          const isBusyMode = modalCard.classList.contains('busy');
+          modalTitle.textContent = isBusyMode ? dict.modalTitleBusy : dict.modalTitleWarn;
+        }
+
+        renderLogs();
+      }
+
       function openCenterModal(message, mode) {
+        const dict = t();
         const isBusyMode = mode === 'busy';
         modalCard.className = 'modal-card' + (mode ? ' ' + mode : '');
-        modalTitle.textContent = isBusyMode ? '處理中' : '警語 / 提示';
+        modalTitle.textContent = isBusyMode ? dict.modalTitleBusy : dict.modalTitleWarn;
         modalBody.textContent = String(message || '');
         modalOkBtn.classList.toggle('hidden', isBusyMode);
         centerModal.classList.add('show');
@@ -564,10 +773,10 @@
 
       function renderTasks() {
         tasksGrid.innerHTML = '';
-        TASKS_11.forEach((name) => {
+        TASKS_11.forEach((item) => {
           const lbl = document.createElement('label');
           lbl.className = 'task-item';
-          lbl.innerHTML = `<input type="checkbox" class="task-cb" value="${name}" /><span>${name}</span>`;
+          lbl.innerHTML = `<input type="checkbox" class="task-cb" value="${item.key}" /><span class="task-text" data-task-key="${item.key}">${item[currentLang] || item.zh}</span>`;
           tasksGrid.appendChild(lbl);
         });
       }
@@ -672,8 +881,9 @@
 
       async function openBuiltInCamera() {
         if (isBusy) return;
+        const dict = t();
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          openCenterModal('此瀏覽器不支援網頁內建相機，請改用「選擇照片」。', 'warn');
+          openCenterModal(dict.noCamSupport, 'warn');
           return;
         }
 
@@ -690,16 +900,17 @@
           camVideo.srcObject = mediaStream;
           camModal.classList.add('show');
         } catch (err) {
-          openCenterModal('無法啟動網頁內建相機，請確認相機權限或改用「選擇照片」。', 'warn');
+          openCenterModal(dict.camFail, 'warn');
         }
       }
 
       async function snapFromBuiltInCamera() {
         if (isBusy) return;
+        const dict = t();
         const vw = camVideo.videoWidth;
         const vh = camVideo.videoHeight;
         if (!vw || !vh) {
-          openCenterModal('相機畫面尚未就緒，請稍候再按「立即擷取」。', 'warn');
+          openCenterModal(dict.camNotReady, 'warn');
           return;
         }
 
@@ -708,13 +919,13 @@
         stopCameraStream();
 
         isBusy = true;
-        openCenterModal('處理中，正在擷取紅框欄位文字...', 'busy');
+        openCenterModal(dict.ocrBusy, 'busy');
         try {
           const fields = await sendOcrBase64(base64);
           bindExtractedFields(fields);
           hideCenterModal();
         } catch (err) {
-          openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
+          openCenterModal(dict.ocrFailPrefix + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           isBusy = false;
         }
@@ -722,14 +933,15 @@
 
       async function handlePickedPhoto(file) {
         if (isBusy) return;
+        const dict = t();
         if (!file || !file.type.startsWith('image/')) {
           clearPhotoInputs();
-          openCenterModal('請選擇有效的圖片檔案。', 'warn');
+          openCenterModal(dict.invalidImage, 'warn');
           return;
         }
 
         isBusy = true;
-        openCenterModal('處理中，正在擷取紅框欄位文字...', 'busy');
+        openCenterModal(dict.ocrBusy, 'busy');
         let base64 = '';
         const bitmap = await createImageBitmap(file);
         try {
@@ -751,7 +963,7 @@
           bindExtractedFields(fields);
           hideCenterModal();
         } catch (err) {
-          openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
+          openCenterModal(dict.ocrFailPrefix + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           clearPhotoInputs();
           isBusy = false;
@@ -773,6 +985,7 @@
 
       async function submitRecord() {
         if (isBusy) return;
+        const dict = t();
 
         const nowYmd = todayYmd();
         const prepRaw = normalizeText(prepDateInput.value);
@@ -805,11 +1018,11 @@
         };
 
         if (!payload['卡號'] && !payload['訂單號碼'] && !payload['品名規格']) {
-          openCenterModal('請先掃描／選照擷取文字或輸入配合單欄位內容。', 'warn');
+          openCenterModal(dict.missingContent, 'warn');
           return;
         }
         if (tasks.length === 0) {
-          openCenterModal('請至少勾選一項備料項目。', 'warn');
+          openCenterModal(dict.missingTask, 'warn');
           return;
         }
 
@@ -818,17 +1031,17 @@
           payload['卡號'].toUpperCase(),
           payload['訂單號碼'].toUpperCase(),
           payload['數量'].toUpperCase(),
-          TASKS_11.map((t) => (tasks.includes(t) ? 'V' : '')).join(',')
+          TASKS_11.map((item) => (tasks.includes(item.key) ? 'V' : '')).join(',')
         ].join('||');
 
         if (sigSet.has(sig)) {
-          openCenterModal('此筆資料已登記過，已阻擋重複送出。', 'warn');
+          openCenterModal(dict.duplicateMsg, 'warn');
           return;
         }
 
         isBusy = true;
         submitBtn.disabled = true;
-        openCenterModal('處理中，正在登記資料...', 'busy');
+        openCenterModal(dict.submitBusy, 'busy');
 
         try {
           const resp = await fetch(DEFAULT_GAS_URL, {
@@ -843,27 +1056,28 @@
 
           sigSet.add(sig);
           savedCount += 1;
-          const row = document.createElement('div');
-          row.className = 'log-row';
-          row.textContent = `#${savedCount} [${payload['備料日期']}] 卡號:${payload['卡號'] || '-'} | 交期:${payload['交貨日期'] || '-'} | 數量:${payload['數量'] || '-'} | ${tasks.join('、')}`;
-          if (savedCount === 1) {
-            logBox.innerHTML = `<div class="meta-note">本次已登記（1 筆）</div>`;
-          } else {
-            logBox.firstElementChild.textContent = `本次已登記（${savedCount} 筆）`;
-          }
-          logBox.appendChild(row);
+          savedLogs.push({
+            prepDate: payload['備料日期'],
+            cardNo: payload['卡號'],
+            dueDate: payload['交貨日期'],
+            qty: payload['數量'],
+            tasks: tasks
+          });
+          renderLogs();
 
           clearAllFieldsAndPhoto();
           hideCenterModal();
         } catch (err) {
-          openCenterModal('送出失敗：' + (err && err.message ? err.message : String(err)), 'warn');
+          openCenterModal(dict.submitFailPrefix + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           submitBtn.disabled = false;
           isBusy = false;
         }
       }
 
-      // 三個月曆選取後自動關閉
+      langZhBtn.addEventListener('click', () => applyLanguage('zh'));
+      langViBtn.addEventListener('click', () => applyLanguage('vi'));
+
       prepDateInput.addEventListener('change', () => autoClosePicker(prepDateInput));
       issueDateInput.addEventListener('change', () => autoClosePicker(issueDateInput));
 
@@ -911,6 +1125,7 @@
 
       renderTasks();
       prepDateInput.value = todayYmd();
+      applyLanguage('zh');
     })();
   </script>
 </body>

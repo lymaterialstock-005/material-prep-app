@@ -21,11 +21,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin: 0 0 8px;
     }
-    .header-spacer {
-      width: 84px;
+    .exit-btn {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      cursor: pointer;
+      line-height: 1.2;
       flex-shrink: 0;
     }
     .page-title {
@@ -188,7 +196,6 @@
     }
     @media (max-width: 420px) {
       .row-2 { grid-template-columns: 1fr 1fr; }
-      .header-spacer { width: 68px; }
     }
     .tasks-grid {
       display: grid;
@@ -232,7 +239,7 @@
       border-bottom: 1px solid #f1f5f9;
     }
 
-    /* 全螢幕網頁內建即時相機 */
+    /* 全螢幕網頁內建即時相機（無底部按鈕，觸控拍照、左右滑動離開） */
     .cam-fullscreen {
       display: none;
       position: fixed;
@@ -242,6 +249,7 @@
       z-index: 998;
       background: #000000;
       overflow: hidden;
+      touch-action: pan-y;
     }
     .cam-fullscreen.show {
       display: block;
@@ -263,39 +271,6 @@
       border: 2.5px solid #ef4444;
       box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
       pointer-events: none;
-    }
-    .cam-bottom-bar {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 14px 16px max(18px, env(safe-area-inset-bottom));
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.35));
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 10px;
-      z-index: 2;
-    }
-    .btn-snap {
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: none;
-      background: #ef4444;
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
-    }
-    .btn-cancel {
-      padding: 14px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(30, 41, 59, 0.85);
-      color: #f8fafc;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
     }
 
     /* 畫面正中央彈窗 */
@@ -357,7 +332,7 @@
 <body>
   <div class="page">
     <div class="header-bar">
-      <div class="header-spacer"></div>
+      <button type="button" class="exit-btn" id="exitAppBtn">✕ 離開</button>
       <h1 class="page-title" id="pageTitle">備料即時登記</h1>
       <div class="lang-switch" role="group" aria-label="語言切換">
         <button type="button" class="lang-btn active" id="langZhBtn" data-lang="zh">繁中</button>
@@ -433,14 +408,10 @@
     </section>
   </div>
 
-  <!-- 全螢幕網頁內建即時相機 -->
+  <!-- 全螢幕網頁內建即時相機（觸控拍照 / 左右滑動離開） -->
   <div id="camModal" class="cam-fullscreen" role="dialog" aria-modal="true">
     <video id="camVideo" autoplay playsinline muted></video>
     <div id="roiGuide" class="roi-guide"></div>
-    <div class="cam-bottom-bar">
-      <button type="button" class="btn-snap" id="snapBtn">📷 立即擷取</button>
-      <button type="button" class="btn-cancel" id="cancelCamBtn">取消</button>
-    </div>
   </div>
 
   <!-- 畫面正中央彈窗 -->
@@ -464,7 +435,7 @@
         { key: '備膠貼合', zh: '備膠貼合', vi: 'Dán ghép keo' },
         { key: '備料整平', zh: '備料整平', vi: 'Cán phẳng vật liệu' },
         { key: '備料印刷', zh: '備料印刷', vi: 'In chuẩn bị' },
-        { key: '備料送CNC', zh: '備料送CNC', vi: 'Chuyển gia công CNC' },
+        { key: '備料送廠外加工', zh: '備料送廠外加工', vi: 'Gia công ngoài' },
         { key: '印刷入料', zh: '印刷入料', vi: 'Nhập liệu in' },
         { key: '導電泡棉入料', zh: '導電泡棉入料', vi: 'Nhập xốp dẫn điện' },
         { key: '泡棉送剖', zh: '泡棉送剖', vi: 'Chuyển xẻ/lạng xốp' },
@@ -474,6 +445,7 @@
       const I18N = {
         zh: {
           htmlLang: 'zh-Hant',
+          exitAppBtn: '✕ 離開',
           pageTitle: '備料即時登記',
           cardNoLabel: '卡號',
           orderNoLabel: '訂單號碼',
@@ -490,8 +462,6 @@
           tasksLabel: '備料項目（共 11 項）',
           resetAllBtn: '清空重填',
           submitBtn: '送出登記',
-          snapBtn: '📷 立即擷取',
-          cancelCamBtn: '取消',
           modalTitleBusy: '處理中',
           modalTitleWarn: '警語 / 提示',
           modalOkBtn: '確定',
@@ -499,7 +469,7 @@
           logItem: (idx, item) => `#${idx} [${item.prepDate}] 卡號:${item.cardNo || '-'} | 交期:${item.dueDate || '-'} | 數量:${item.qty || '-'} | ${item.tasksDisplay}`,
           noCamSupport: '此瀏覽器不支援網頁內建相機，請改用「選擇照片」。',
           camFail: '無法啟動網頁內建相機，請確認相機權限或改用「選擇照片」。',
-          camNotReady: '相機畫面尚未就緒，請稍候再按「立即擷取」。',
+          camNotReady: '相機畫面尚未就緒，請稍候再觸控拍照。',
           ocrBusy: '處理中，正在擷取紅框欄位文字...',
           ocrFailPrefix: '擷取失敗：',
           invalidImage: '請選擇有效的圖片檔案。',
@@ -511,6 +481,7 @@
         },
         vi: {
           htmlLang: 'vi',
+          exitAppBtn: '✕ Thoát',
           pageTitle: 'Đăng ký chuẩn bị vật tư',
           cardNoLabel: 'Số thẻ (卡號)',
           orderNoLabel: 'Số đơn hàng (訂單)',
@@ -527,8 +498,6 @@
           tasksLabel: 'Hạng mục chuẩn bị (11 mục)',
           resetAllBtn: 'Xóa trắng',
           submitBtn: 'Gửi đăng ký',
-          snapBtn: '📷 Chụp ngay',
-          cancelCamBtn: 'Hủy',
           modalTitleBusy: 'Đang xử lý',
           modalTitleWarn: 'Cảnh báo / Thông báo',
           modalOkBtn: 'Đồng ý',
@@ -536,7 +505,7 @@
           logItem: (idx, item) => `#${idx} [${item.prepDate}] Thẻ:${item.cardNo || '-'} | Giao:${item.dueDate || '-'} | SL:${item.qty || '-'} | ${item.tasksDisplay}`,
           noCamSupport: 'Trình duyệt không hỗ trợ camera trực tiếp, hãy dùng "Chọn ảnh".',
           camFail: 'Không mở được camera, hãy kiểm tra quyền camera hoặc dùng "Chọn ảnh".',
-          camNotReady: 'Hình ảnh camera chưa sẵn sàng, vui lòng chờ rồi bấm "Chụp ngay".',
+          camNotReady: 'Hình ảnh camera chưa sẵn sàng, hãy chạm lại sau.',
           ocrBusy: 'Đang xử lý, đang đọc chữ trong khung đỏ...',
           ocrFailPrefix: 'Nhận diện thất bại: ',
           invalidImage: 'Vui lòng chọn tệp hình ảnh hợp lệ.',
@@ -548,6 +517,24 @@
         }
       };
 
+      const sessionClientId = (function () {
+        try {
+          const key = 'prep_session_id';
+          let id = sessionStorage.getItem(key);
+          if (!id) {
+            id = 's_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+            sessionStorage.setItem(key, id);
+          }
+          return id;
+        } catch (e) {
+          return 's_' + Date.now().toString(36);
+        }
+      })();
+
+      const clientPlatform = /iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? 'iPhone'
+        : (/android/i.test(navigator.userAgent) ? 'Android' : 'Web');
+
       let currentLang = 'zh';
       let savedCount = 0;
       let isBusy = false;
@@ -555,6 +542,11 @@
       const sigSet = new Set();
       const savedLogs = [];
 
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let swipeHorizontalExit = false;
+
+      const exitAppBtn = document.getElementById('exitAppBtn');
       const langZhBtn = document.getElementById('langZhBtn');
       const langViBtn = document.getElementById('langViBtn');
       const pageTitle = document.getElementById('pageTitle');
@@ -583,8 +575,6 @@
       const camModal = document.getElementById('camModal');
       const camVideo = document.getElementById('camVideo');
       const roiGuide = document.getElementById('roiGuide');
-      const snapBtn = document.getElementById('snapBtn');
-      const cancelCamBtn = document.getElementById('cancelCamBtn');
 
       const tasksGrid = document.getElementById('tasksGrid');
       const resetAllBtn = document.getElementById('resetAllBtn');
@@ -631,6 +621,7 @@
         langZhBtn.classList.toggle('active', currentLang === 'zh');
         langViBtn.classList.toggle('active', currentLang === 'vi');
 
+        exitAppBtn.textContent = dict.exitAppBtn;
         pageTitle.textContent = dict.pageTitle;
         cardNoLabel.textContent = dict.cardNoLabel;
         orderNoLabel.textContent = dict.orderNoLabel;
@@ -651,8 +642,6 @@
         tasksLabel.textContent = dict.tasksLabel;
         resetAllBtn.textContent = dict.resetAllBtn;
         submitBtn.textContent = dict.submitBtn;
-        snapBtn.textContent = dict.snapBtn;
-        cancelCamBtn.textContent = dict.cancelCamBtn;
         modalOkBtn.textContent = dict.modalOkBtn;
 
         document.querySelectorAll('.task-item .task-text').forEach((span) => {
@@ -669,6 +658,16 @@
         }
 
         renderLogs();
+      }
+
+      function exitApplicationDirectly() {
+        stopCameraStream();
+        try { window.close(); } catch (e) {}
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.replace('about:blank');
+        }
       }
 
       function openCenterModal(message, mode) {
@@ -1007,6 +1006,8 @@
         const payload = {
           action: 'submit',
           apiKey: DEFAULT_API_KEY,
+          clientId: sessionClientId,
+          platform: clientPlatform,
           '備料日期': prepYmd,
           '開單日': issueYmd,
           '卡號': normalizeText(cardNoInput.value),
@@ -1075,6 +1076,37 @@
         }
       }
 
+      // 相機觸控拍照 / 左右滑動離開
+      camModal.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        swipeHorizontalExit = false;
+      }, { passive: true });
+
+      camModal.addEventListener('touchmove', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        const dx = Math.abs(e.touches[0].clientX - touchStartX);
+        const dy = Math.abs(e.touches[0].clientY - touchStartY);
+        if (dx > 36 && dx > dy * 1.2) {
+          swipeHorizontalExit = true;
+        }
+      }, { passive: true });
+
+      camModal.addEventListener('touchend', () => {
+        if (swipeHorizontalExit) {
+          stopCameraStream();
+        } else {
+          snapFromBuiltInCamera();
+        }
+      });
+
+      camModal.addEventListener('click', () => {
+        if (isBusy) return;
+        snapFromBuiltInCamera();
+      });
+
+      exitAppBtn.addEventListener('click', exitApplicationDirectly);
       langZhBtn.addEventListener('click', () => applyLanguage('zh'));
       langViBtn.addEventListener('click', () => applyLanguage('vi'));
 
@@ -1106,8 +1138,6 @@
       });
 
       openCamBtn.addEventListener('click', openBuiltInCamera);
-      snapBtn.addEventListener('click', snapFromBuiltInCamera);
-      cancelCamBtn.addEventListener('click', stopCameraStream);
 
       photoInput.addEventListener('change', (e) => {
         const f = e.target.files && e.target.files[0];

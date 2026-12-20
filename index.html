@@ -140,7 +140,8 @@
       text-overflow: ellipsis;
     }
     .field input[type="text"],
-    .field input[type="date"] {
+    .field input[type="date"],
+    .field select {
       display: block;
       width: 100%;
       min-width: 0;
@@ -364,9 +365,18 @@
         </div>
       </div>
 
-      <div class="field">
-        <label for="specInput" id="specLabel">品名規格</label>
-        <input type="text" id="specInput" placeholder="原字照抄" />
+      <div class="row-2">
+        <div class="field">
+          <label for="specInput" id="specLabel">品名規格</label>
+          <input type="text" id="specInput" placeholder="原字照抄" />
+        </div>
+        <div class="field">
+          <label for="operatorSelect" id="operatorLabel">操作人員</label>
+          <select id="operatorSelect">
+            <option value="宏">宏</option>
+            <option value="德">德</option>
+          </select>
+        </div>
       </div>
 
       <div class="row-2">
@@ -461,6 +471,9 @@
           cardNoLabel: '卡號',
           orderNoLabel: '訂單號碼',
           specLabel: '品名規格',
+          operatorLabel: '操作人員',
+          opHong: '宏',
+          opDe: '德',
           prepDateLabel: '備料日期',
           issueDateLabel: '開單日',
           qtyLabel: '數量',
@@ -477,7 +490,7 @@
           modalTitleWarn: '警語 / 提示',
           modalOkBtn: '確定',
           logCount: (n) => `本次已登記（${n} 筆）`,
-          logItem: (idx, item) => `#${idx} [${item.prepDate}] 卡號:${item.cardNo || '-'} | 交期:${item.dueDate || '-'} | 數量:${item.qty || '-'} | ${item.tasksDisplay}`,
+          logItem: (idx, item) => `#${idx} [${item.prepDate}] ${item.operator} | 卡號:${item.cardNo || '-'} | 交期:${item.dueDate || '-'} | 數量:${item.qty || '-'} | ${item.tasksDisplay}`,
           noCamSupport: '此瀏覽器不支援網頁內建相機，請改用「選擇照片」。',
           camFail: '無法啟動網頁內建相機，請確認相機權限或改用「選擇照片」。',
           camNotReady: '相機畫面尚未就緒，請稍候再觸控拍照。',
@@ -496,6 +509,9 @@
           cardNoLabel: 'Số thẻ (卡號)',
           orderNoLabel: 'Số đơn hàng (訂單)',
           specLabel: 'Quy cách sản phẩm',
+          operatorLabel: 'Người thao tác',
+          opHong: '宏 (Hồng)',
+          opDe: '德 (Đức)',
           prepDateLabel: 'Ngày chuẩn bị',
           issueDateLabel: 'Ngày lập phiếu',
           qtyLabel: 'Số lượng',
@@ -512,7 +528,7 @@
           modalTitleWarn: 'Cảnh báo / Thông báo',
           modalOkBtn: 'Đồng ý',
           logCount: (n) => `Đã đăng ký lần này (${n} mục)`,
-          logItem: (idx, item) => `#${idx} [${item.prepDate}] Thẻ:${item.cardNo || '-'} | Giao:${item.dueDate || '-'} | SL:${item.qty || '-'} | ${item.tasksDisplay}`,
+          logItem: (idx, item) => `#${idx} [${item.prepDate}] ${item.operator} | Thẻ:${item.cardNo || '-'} | Giao:${item.dueDate || '-'} | SL:${item.qty || '-'} | ${item.tasksDisplay}`,
           noCamSupport: 'Trình duyệt không hỗ trợ camera trực tiếp, hãy dùng "Chọn ảnh".',
           camFail: 'Không mở được camera, hãy kiểm tra quyền camera hoặc dùng "Chọn ảnh".',
           camNotReady: 'Hình ảnh camera chưa sẵn sàng, hãy chạm lại sau.',
@@ -562,6 +578,8 @@
       const cardNoLabel = document.getElementById('cardNoLabel');
       const orderNoLabel = document.getElementById('orderNoLabel');
       const specLabel = document.getElementById('specLabel');
+      const operatorLabel = document.getElementById('operatorLabel');
+      const operatorSelect = document.getElementById('operatorSelect');
       const prepDateLabel = document.getElementById('prepDateLabel');
       const issueDateLabel = document.getElementById('issueDateLabel');
       const qtyLabel = document.getElementById('qtyLabel');
@@ -634,6 +652,11 @@
         cardNoLabel.textContent = dict.cardNoLabel;
         orderNoLabel.textContent = dict.orderNoLabel;
         specLabel.textContent = dict.specLabel;
+        operatorLabel.textContent = dict.operatorLabel;
+        if (operatorSelect.options.length >= 2) {
+          operatorSelect.options[0].textContent = dict.opHong;
+          operatorSelect.options[1].textContent = dict.opDe;
+        }
         prepDateLabel.textContent = dict.prepDateLabel;
         issueDateLabel.textContent = dict.issueDateLabel;
         qtyLabel.textContent = dict.qtyLabel;
@@ -690,6 +713,11 @@
       function normalizeText(v) {
         if (v === null || v === undefined) return '';
         return String(v).replace(/\s+/g, ' ').trim();
+      }
+
+      function normalizeOperator(v) {
+        const s = normalizeText(v);
+        return s === '德' ? '德' : '宏';
       }
 
       function stripDecimalPart(v) {
@@ -1000,12 +1028,15 @@
         const tasks = Array.from(document.querySelectorAll('.task-cb:checked')).map((cb) => cb.value);
         const cleanQty = stripDecimalPart(qtyInput.value);
         qtyInput.value = cleanQty;
+        const operator = normalizeOperator(operatorSelect.value);
 
         const payload = {
           action: 'submit',
           apiKey: DEFAULT_API_KEY,
           clientId: sessionClientId,
           platform: clientPlatform,
+          '操作人員': operator,
+          operator: operator,
           '備料日期': prepYmd,
           '開單日': issueYmd,
           '卡號': normalizeText(cardNoInput.value),
@@ -1057,6 +1088,7 @@
           savedCount += 1;
           savedLogs.push({
             prepDate: payload['備料日期'],
+            operator: operator,
             cardNo: payload['卡號'],
             dueDate: payload['交貨日期'],
             qty: payload['數量'],

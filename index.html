@@ -153,10 +153,16 @@
       color: #0f172a;
       line-height: 1.25;
     }
-    .field select:disabled {
+    .locked-op-badge {
+      display: none;
+      padding: 7px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
       background: #f1f5f9;
       color: #334155;
-      opacity: 1;
+      line-height: 1.25;
     }
     .date-wrap {
       position: relative;
@@ -466,6 +472,7 @@
             <option value="宏">宏</option>
             <option value="德">德</option>
           </select>
+          <div id="operatorLockedBadge" class="locked-op-badge"></div>
         </div>
       </div>
 
@@ -709,6 +716,7 @@
       const specLabel = document.getElementById('specLabel');
       const operatorLabel = document.getElementById('operatorLabel');
       const operatorSelect = document.getElementById('operatorSelect');
+      const operatorLockedBadge = document.getElementById('operatorLockedBadge');
       const prepDateLabel = document.getElementById('prepDateLabel');
       const issueDateLabel = document.getElementById('issueDateLabel');
       const qtyLabel = document.getElementById('qtyLabel');
@@ -781,6 +789,27 @@
         });
       }
 
+      function setOperatorLockUI(lockedOp) {
+        const dict = t();
+        if (lockedOp === '宏' || lockedOp === '德') {
+          isOperatorLocked = true;
+          operatorSelect.value = lockedOp;
+          operatorSelect.disabled = true;
+          operatorSelect.setAttribute('aria-disabled', 'true');
+          operatorSelect.style.display = 'none';
+
+          const labelText = lockedOp === '德' ? dict.opDe : dict.opHong;
+          operatorLockedBadge.textContent = `🔒 ${labelText}`;
+          operatorLockedBadge.style.display = 'block';
+        } else {
+          isOperatorLocked = false;
+          operatorSelect.disabled = false;
+          operatorSelect.removeAttribute('aria-disabled');
+          operatorSelect.style.display = 'block';
+          operatorLockedBadge.style.display = 'none';
+        }
+      }
+
       function applyLanguage(lang) {
         currentLang = lang === 'vi' ? 'vi' : 'zh';
         const dict = t();
@@ -799,6 +828,10 @@
           operatorSelect.options[0].textContent = dict.opHong;
           operatorSelect.options[1].textContent = dict.opDe;
         }
+        if (isOperatorLocked) {
+          setOperatorLockUI(operatorSelect.value);
+        }
+
         prepDateLabel.textContent = dict.prepDateLabel;
         issueDateLabel.textContent = dict.issueDateLabel;
         qtyLabel.textContent = dict.qtyLabel;
@@ -846,45 +879,77 @@
         renderLogs();
       }
 
+      function renderBlankForUnsupportedDevice() {
+        document.title = '';
+        document.body.style.background = '#ffffff';
+        document.body.innerHTML = '';
+      }
+
       function initLockedSession() {
         const params = new URLSearchParams(window.location.search);
         const opParam = params.get('op');
         const langParam = params.get('lang');
         const unlock = params.get('unlock') === '1';
 
+        let savedOp = '';
+        let savedLang = '';
+
         try {
           if (unlock) {
             localStorage.removeItem(LOCKED_OP_KEY);
             localStorage.removeItem(LOCKED_LANG_KEY);
+          } else {
+            savedOp = localStorage.getItem(LOCKED_OP_KEY) || '';
+            savedLang = localStorage.getItem(LOCKED_LANG_KEY) || '';
           }
+
           if (opParam === '宏' || opParam === '德') {
+            savedOp = opParam;
             localStorage.setItem(LOCKED_OP_KEY, opParam);
           }
           if (langParam === 'zh' || langParam === 'vi') {
+            savedLang = langParam;
             localStorage.setItem(LOCKED_LANG_KEY, langParam);
           }
+        } catch (e) {}
 
-          const lockedLang = localStorage.getItem(LOCKED_LANG_KEY);
-          if (lockedLang === 'zh' || lockedLang === 'vi') {
-            applyLanguage(lockedLang);
-          }
+        // 裝置預設鎖定：Android -> 宏/zh，iPhone -> 德/vi；其他裝置／桌機 -> 完全空白
+        let effectiveOp = savedOp;
+        let effectiveLang = savedLang;
 
-          const lockedOp = localStorage.getItem(LOCKED_OP_KEY);
-          if (lockedOp === '宏' || lockedOp === '德') {
-            operatorSelect.value = lockedOp;
-            operatorSelect.disabled = true;
-            isOperatorLocked = true;
-          } else {
-            operatorSelect.disabled = false;
-            isOperatorLocked = false;
+        if (!unlock) {
+          if (!effectiveOp) {
+            if (clientPlatform === 'Android') {
+              effectiveOp = '宏';
+            } else if (clientPlatform === 'iPhone') {
+              effectiveOp = '德';
+            }
           }
-        } catch (e) {
-          if (opParam === '宏' || opParam === '德') {
-            operatorSelect.value = opParam;
-            operatorSelect.disabled = true;
-            isOperatorLocked = true;
+          if (!effectiveLang) {
+            if (clientPlatform === 'Android') {
+              effectiveLang = 'zh';
+            } else if (clientPlatform === 'iPhone') {
+              effectiveLang = 'vi';
+            }
           }
         }
+
+        const isMobileSupported = clientPlatform === 'Android' || clientPlatform === 'iPhone';
+        if (!isMobileSupported && !(opParam === '宏' || opParam === '德')) {
+          renderBlankForUnsupportedDevice();
+          return false;
+        }
+
+        if (effectiveLang === 'zh' || effectiveLang === 'vi') {
+          applyLanguage(effectiveLang);
+        }
+
+        if (effectiveOp === '宏' || effectiveOp === '德') {
+          setOperatorLockUI(effectiveOp);
+        } else {
+          setOperatorLockUI('');
+        }
+        return true;
       }
 
       function openCenterModal(message, mode) {
@@ -1355,6 +1420,17 @@
           isBusy = false;
         }
       }
+
+      // 防止部分 WebView 忽略 disabled 仍展開選單
+      ['mousedown', 'touchstart', 'pointerdown'].forEach((evt) => {
+        operatorSelect.addEventListener(evt, (e) => {
+          if (isOperatorLocked || operatorSelect.disabled) {
+            e.preventDefault();
+            e.stopPropagation();
+            operatorSelect.blur();
+          }
+        }, { passive: false });
+      });
 
       // 相機觸控拍照 / 左右滑動離開
       camModal.addEventListener('touchstart', (e) => {

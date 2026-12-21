@@ -14,53 +14,9 @@
       color: #0f172a;
       overflow-x: hidden;
     }
-    .page {
-      max-width: 640px;
-      margin: 0 auto;
-    }
-    .header-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin: 0 0 8px;
-    }
-    .header-spacer {
-      width: 78px;
-      flex-shrink: 0;
-    }
-    .page-title {
-      margin: 0;
-      flex: 1;
-      min-width: 0;
-      text-align: center;
-      font-size: 19px;
-      font-weight: 800;
-      color: #0f172a;
-      line-height: 1.25;
-    }
-    .lang-switch {
-      display: inline-flex;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #ffffff;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: #475569;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 8px;
-      cursor: pointer;
-      line-height: 1.2;
-    }
-    .lang-btn.active {
-      background: #0f172a;
-      color: #ffffff;
-    }
+    .page { max-width: 640px; margin: 0 auto; }
+    .header-bar { display: flex; align-items: center; justify-content: center; margin: 0 0 8px; }
+    .page-title { margin: 0; text-align: center; font-size: 19px; font-weight: 800; color: #0f172a; line-height: 1.25; }
     .card {
       background: #ffffff;
       border-radius: 12px;
@@ -96,10 +52,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-action.secondary {
-      background: #0f766e;
-      border-color: #0f766e;
-    }
+    .btn-action.secondary { background: #0f766e; border-color: #0f766e; }
     .btn-sub {
       padding: 7px 10px;
       border-radius: 8px;
@@ -121,13 +74,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .field {
-      margin-bottom: 7px;
-      min-width: 0;
-    }
-    .field:last-child {
-      margin-bottom: 0;
-    }
+    .field { margin-bottom: 7px; min-width: 0; }
+    .field:last-child { margin-bottom: 0; }
     .field label {
       display: block;
       font-size: 12px;
@@ -139,8 +87,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .field input[type="text"],
-    .field select {
+    .field input[type="text"] {
       display: block;
       width: 100%;
       min-width: 0;
@@ -153,31 +100,9 @@
       color: #0f172a;
       line-height: 1.25;
     }
-    .locked-op-badge {
-      display: none;
-      padding: 7px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      background: #f1f5f9;
-      color: #334155;
-      line-height: 1.25;
-    }
-    .date-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-      min-width: 0;
-    }
-    .date-wrap input[type="text"] {
-      padding-right: 30px;
-    }
-    .date-wrap input[readonly] {
-      background: #ffffff;
-      cursor: pointer;
-    }
+    .date-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
+    .date-wrap input[type="text"] { padding-right: 30px; }
+    .date-wrap input[readonly] { background: #ffffff; cursor: pointer; }
     .cal-btn {
       position: absolute;
       right: 2px;
@@ -191,30 +116,11 @@
       cursor: pointer;
       line-height: 1;
     }
-    .field input::placeholder {
-      color: #94a3b8;
-    }
-    .row-2 {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 8px;
-      margin-bottom: 7px;
-    }
-    .row-2:last-child {
-      margin-bottom: 0;
-    }
-    .row-2 .field {
-      margin-bottom: 0;
-    }
-    @media (max-width: 420px) {
-      .header-spacer { width: 64px; }
-    }
-    .tasks-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 5px;
-      margin: 4px 0 8px;
-    }
+    .field input::placeholder { color: #94a3b8; }
+    .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 7px; }
+    .row-2:last-child { margin-bottom: 0; }
+    .row-2 .field { margin-bottom: 0; }
+    .tasks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 4px 0 8px; }
     .task-item {
       display: flex;
       align-items: center;
@@ -229,35 +135,13 @@
       cursor: pointer;
       line-height: 1.2;
     }
-    .task-item input {
-      width: 15px;
-      height: 15px;
-      margin: 0;
-      flex-shrink: 0;
-    }
-    .task-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .meta-note {
-      font-size: 12px;
-      color: #64748b;
-    }
+    .task-item input { width: 15px; height: 15px; margin: 0; flex-shrink: 0; }
+    .task-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta-note { font-size: 12px; color: #64748b; }
     .hidden-input { display: none; }
-    .log-box {
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 12px;
-      color: #334155;
-    }
-    .log-row {
-      padding: 3px 0;
-      border-bottom: 1px solid #f1f5f9;
-    }
+    .log-box { margin-top: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #334155; }
+    .log-row { padding: 3px 0; border-bottom: 1px solid #f1f5f9; }
 
-    /* 全螢幕網頁內建即時相機（無底部按鈕，觸控拍照、左右滑動離開） */
     .cam-fullscreen {
       display: none;
       position: fixed;
@@ -269,17 +153,8 @@
       overflow: hidden;
       touch-action: pan-y;
     }
-    .cam-fullscreen.show {
-      display: block;
-    }
-    #camVideo {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .cam-fullscreen.show { display: block; }
+    #camVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     .roi-guide {
       position: absolute;
       top: 0;
@@ -291,7 +166,6 @@
       pointer-events: none;
     }
 
-    /* 自訂月曆彈窗（點選日期直接填入並自動關閉） */
     .cal-backdrop {
       display: none;
       position: fixed;
@@ -302,9 +176,7 @@
       justify-content: center;
       padding: 16px;
     }
-    .cal-backdrop.show {
-      display: flex;
-    }
+    .cal-backdrop.show { display: flex; }
     .cal-card {
       width: 100%;
       max-width: 328px;
@@ -314,13 +186,7 @@
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
       border: 1px solid #cbd5e1;
     }
-    .cal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
     .cal-nav-btn {
       padding: 5px 10px;
       border: 1px solid #cbd5e1;
@@ -331,24 +197,9 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .cal-month-label {
-      font-size: 15px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      text-align: center;
-      font-size: 13px;
-    }
-    .cal-dow {
-      padding: 4px 0;
-      font-size: 12px;
-      font-weight: 700;
-      color: #64748b;
-    }
+    .cal-month-label { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 13px; }
+    .cal-dow { padding: 4px 0; font-size: 12px; font-weight: 700; color: #64748b; }
     .cal-day-btn {
       padding: 8px 0;
       border: 1px solid #e2e8f0;
@@ -359,17 +210,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .cal-day-btn.selected {
-      background: #2563eb;
-      border-color: #1d4ed8;
-      color: #ffffff;
-    }
-    .cal-footer {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 8px;
-      gap: 8px;
-    }
+    .cal-day-btn.selected { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+    .cal-footer { display: flex; justify-content: space-between; margin-top: 8px; gap: 8px; }
     .cal-foot-btn {
       flex: 1;
       padding: 7px 8px;
@@ -382,7 +224,6 @@
       cursor: pointer;
     }
 
-    /* 畫面正中央彈窗 */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -393,9 +234,7 @@
       justify-content: center;
       padding: 16px;
     }
-    .modal-backdrop.show {
-      display: flex;
-    }
+    .modal-backdrop.show { display: flex; }
     .modal-card {
       width: 100%;
       max-width: 400px;
@@ -408,12 +247,7 @@
     }
     .modal-card.warn { border-color: #ef4444; }
     .modal-card.busy { border-color: #0284c7; }
-    .modal-title {
-      margin: 0 0 8px;
-      font-size: 17px;
-      font-weight: 800;
-      color: #0f172a;
-    }
+    .modal-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; color: #0f172a; }
     .modal-card.warn .modal-title { color: #b91c1c; }
     .modal-card.busy .modal-title { color: #0369a1; }
     .modal-body {
@@ -441,51 +275,36 @@
 <body>
   <div class="page">
     <div class="header-bar">
-      <div class="header-spacer"></div>
       <h1 class="page-title" id="pageTitle">備料即時登記</h1>
-      <div class="lang-switch" role="group" aria-label="語言切換">
-        <button type="button" class="lang-btn active" id="langZhBtn" data-lang="zh">繁中</button>
-        <button type="button" class="lang-btn" id="langViBtn" data-lang="vi">Việt</button>
-      </div>
     </div>
 
     <section class="card">
       <div class="row-2">
         <div class="field">
-          <label for="cardNoInput" id="cardNoLabel">卡號</label>
+          <label for="cardNoInput">卡號</label>
           <input type="text" id="cardNoInput" placeholder="原字照抄" />
         </div>
         <div class="field">
-          <label for="orderNoInput" id="orderNoLabel">訂單號碼</label>
+          <label for="orderNoInput">訂單號碼</label>
           <input type="text" id="orderNoInput" placeholder="原字照抄" />
         </div>
       </div>
 
-      <div class="row-2">
-        <div class="field">
-          <label for="specInput" id="specLabel">品名規格</label>
-          <input type="text" id="specInput" placeholder="原字照抄" />
-        </div>
-        <div class="field">
-          <label for="operatorSelect" id="operatorLabel">操作人員</label>
-          <select id="operatorSelect">
-            <option value="宏">宏</option>
-            <option value="德">德</option>
-          </select>
-          <div id="operatorLockedBadge" class="locked-op-badge"></div>
-        </div>
+      <div class="field">
+        <label for="specInput">品名規格</label>
+        <input type="text" id="specInput" placeholder="原字照抄" />
       </div>
 
       <div class="row-2">
         <div class="field">
-          <label for="prepDateInput" id="prepDateLabel">備料日期</label>
+          <label for="prepDateInput">備料日期</label>
           <div class="date-wrap">
             <input type="text" id="prepDateInput" readonly placeholder="YYYY-MM-DD" />
             <button type="button" class="cal-btn" id="prepCalBtn" aria-label="開啟備料日期月曆">📅</button>
           </div>
         </div>
         <div class="field">
-          <label for="issueDateInput" id="issueDateLabel">開單日</label>
+          <label for="issueDateInput">開單日</label>
           <div class="date-wrap">
             <input type="text" id="issueDateInput" readonly placeholder="YYYY-MM-DD" />
             <button type="button" class="cal-btn" id="issueCalBtn" aria-label="開啟開單日月曆">📅</button>
@@ -495,11 +314,11 @@
 
       <div class="row-2">
         <div class="field">
-          <label for="qtyInput" id="qtyLabel">數量</label>
+          <label for="qtyInput">數量</label>
           <input type="text" id="qtyInput" placeholder="自動剪除小數點後數字" />
         </div>
         <div class="field">
-          <label for="dueDateInput" id="dueDateLabel">交貨日期</label>
+          <label for="dueDateInput">交貨日期</label>
           <div class="date-wrap">
             <input type="text" id="dueDateInput" placeholder="打字輸入或點日曆" />
             <button type="button" class="cal-btn" id="dueCalBtn" aria-label="開啟交貨日期月曆">📅</button>
@@ -516,7 +335,7 @@
 
     <section class="card">
       <div class="field">
-        <label id="tasksLabel">備料項目（共 11 項）</label>
+        <label>備料項目（共 11 項）</label>
         <div class="tasks-grid" id="tasksGrid"></div>
       </div>
 
@@ -532,13 +351,11 @@
     </section>
   </div>
 
-  <!-- 全螢幕網頁內建即時相機（觸控拍照 / 左右滑動離開） -->
   <div id="camModal" class="cam-fullscreen" role="dialog" aria-modal="true">
     <video id="camVideo" autoplay playsinline muted></video>
     <div id="roiGuide" class="roi-guide"></div>
   </div>
 
-  <!-- 自訂月曆彈窗（點選日期立即填入並自動關閉） -->
   <div id="calPopup" class="cal-backdrop" role="dialog" aria-modal="true">
     <div class="cal-card">
       <div class="cal-head">
@@ -554,7 +371,6 @@
     </div>
   </div>
 
-  <!-- 畫面正中央彈窗 -->
   <div id="centerModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div id="modalCard" class="modal-card">
       <h2 id="modalTitle" class="modal-title">提示</h2>
@@ -568,161 +384,18 @@
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
 
-      const LOCKED_OP_KEY = 'prep_locked_operator_v1';
-      const LOCKED_LANG_KEY = 'prep_locked_lang_v1';
-
       const TASKS_11 = [
-        { key: '物料', zh: '物料', vi: 'Vật liệu' },
-        { key: '物料分條', zh: '物料分條', vi: 'Xẻ cuộn vật liệu' },
-        { key: '備料切膠', zh: '備料切膠', vi: 'Cắt keo chuẩn bị' },
-        { key: '備膠貼合', zh: '備膠貼合', vi: 'Dán ghép keo' },
-        { key: '備料整平', zh: '備料整平', vi: 'Cán phẳng vật liệu' },
-        { key: '備料印刷', zh: '備料印刷', vi: 'In chuẩn bị' },
-        { key: '備料送廠外加工', zh: '備料送廠外加工', vi: 'Gia công ngoài' },
-        { key: '印刷入料', zh: '印刷入料', vi: 'Nhập liệu in' },
-        { key: '導電泡棉入料', zh: '導電泡棉入料', vi: 'Nhập xốp dẫn điện' },
-        { key: '泡棉送剖', zh: '泡棉送剖', vi: 'Chuyển xẻ/lạng xốp' },
-        { key: '叫料', zh: '叫料', vi: 'Gọi liệu' }
+        '物料', '物料分條', '備料切膠', '備膠貼合', '備料整平', '備料印刷',
+        '備料送廠外加工', '印刷入料', '導電泡棉入料', '泡棉送剖', '叫料'
       ];
 
-      const I18N = {
-        zh: {
-          htmlLang: 'zh-Hant',
-          pageTitle: '備料即時登記',
-          cardNoLabel: '卡號',
-          orderNoLabel: '訂單號碼',
-          specLabel: '品名規格',
-          operatorLabel: '操作人員',
-          opHong: '宏',
-          opDe: '德',
-          prepDateLabel: '備料日期',
-          issueDateLabel: '開單日',
-          qtyLabel: '數量',
-          dueDateLabel: '交貨日期',
-          prepCalAria: '開啟備料日期月曆',
-          issueCalAria: '開啟開單日月曆',
-          dueCalAria: '開啟交貨日期月曆',
-          copyPlaceholder: '原字照抄',
-          qtyPlaceholder: '自動剪除小數點後數字',
-          duePlaceholder: '打字輸入或點日曆',
-          datePlaceholder: 'YYYY-MM-DD',
-          calToday: '今天',
-          calClear: '清除',
-          calDows: ['日', '一', '二', '三', '四', '五', '六'],
-          openCamBtn: '📷 掃描',
-          pickPhotoLabel: '🖼️ 選擇照片',
-          tasksLabel: '備料項目（共 11 項）',
-          resetAllBtn: '清空重填',
-          submitBtn: '送出登記',
-          modalTitleBusy: '處理中',
-          modalTitleWarn: '警語 / 提示',
-          modalOkBtn: '確定',
-          logCount: (n) => `本次已登記（${n} 筆）`,
-          logItem: (idx, item) => `#${idx} [${item.prepDate}] ${item.operator} | 卡號:${item.cardNo || '-'} | 交期:${item.dueDate || '-'} | 數量:${item.qty || '-'} | ${item.tasksDisplay}`,
-          noCamSupport: '此瀏覽器不支援網頁內建相機，請改用「選擇照片」。',
-          camFail: '無法啟動網頁內建相機，請確認相機權限或改用「選擇照片」。',
-          camNotReady: '相機畫面尚未就緒，請稍候再觸控拍照。',
-          ocrBusy: '處理中，正在擷取紅框欄位文字...',
-          ocrFailPrefix: '擷取失敗：',
-          invalidImage: '請選擇有效的圖片檔案。',
-          missingContent: '請先掃描／選照擷取文字或輸入配合單欄位內容。',
-          missingTask: '請至少勾選一項備料項目。',
-          duplicateMsg: '此筆資料已登記過，已阻擋重複送出。',
-          submitBusy: '處理中，正在登記資料...',
-          submitFailPrefix: '送出失敗：'
-        },
-        vi: {
-          htmlLang: 'vi',
-          pageTitle: 'Đăng ký chuẩn bị vật tư',
-          cardNoLabel: 'Số thẻ (卡號)',
-          orderNoLabel: 'Số đơn hàng (訂單)',
-          specLabel: 'Quy cách sản phẩm',
-          operatorLabel: 'Người thao tác',
-          opHong: '宏 (Hồng)',
-          opDe: '德 (Đức)',
-          prepDateLabel: 'Ngày chuẩn bị',
-          issueDateLabel: 'Ngày lập phiếu',
-          qtyLabel: 'Số lượng',
-          dueDateLabel: 'Ngày giao hàng',
-          prepCalAria: 'Mở lịch ngày chuẩn bị',
-          issueCalAria: 'Mở lịch ngày lập phiếu',
-          dueCalAria: 'Mở lịch ngày giao hàng',
-          copyPlaceholder: 'Nhập đúng chữ gốc',
-          qtyPlaceholder: 'Tự bỏ phần sau dấu thập phân',
-          duePlaceholder: 'Gõ chữ hoặc chọn lịch',
-          datePlaceholder: 'YYYY-MM-DD',
-          calToday: 'Hôm nay',
-          calClear: 'Xóa',
-          calDows: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
-          openCamBtn: '📷 Quét',
-          pickPhotoLabel: '🖼️ Chọn ảnh',
-          tasksLabel: 'Hạng mục chuẩn bị (11 mục)',
-          resetAllBtn: 'Xóa trắng',
-          submitBtn: 'Gửi đăng ký',
-          modalTitleBusy: 'Đang xử lý',
-          modalTitleWarn: 'Cảnh báo / Thông báo',
-          modalOkBtn: 'Đồng ý',
-          logCount: (n) => `Đã đăng ký lần này (${n} mục)`,
-          logItem: (idx, item) => `#${idx} [${item.prepDate}] ${item.operator} | Thẻ:${item.cardNo || '-'} | Giao:${item.dueDate || '-'} | SL:${item.qty || '-'} | ${item.tasksDisplay}`,
-          noCamSupport: 'Trình duyệt không hỗ trợ camera trực tiếp, hãy dùng "Chọn ảnh".',
-          camFail: 'Không mở được camera, hãy kiểm tra quyền camera hoặc dùng "Chọn ảnh".',
-          camNotReady: 'Hình ảnh camera chưa sẵn sàng, hãy chạm lại sau.',
-          ocrBusy: 'Đang xử lý, đang đọc chữ trong khung đỏ...',
-          ocrFailPrefix: 'Nhận diện thất bại: ',
-          invalidImage: 'Vui lòng chọn tệp hình ảnh hợp lệ.',
-          missingContent: 'Vui lòng quét/chọn ảnh hoặc nhập thông tin phiếu trước.',
-          missingTask: 'Vui lòng chọn ít nhất một hạng mục chuẩn bị.',
-          duplicateMsg: 'Dữ liệu này đã được đăng ký, đã chặn gửi trùng.',
-          submitBusy: 'Đang xử lý, đang lưu dữ liệu...',
-          submitFailPrefix: 'Gửi thất bại: '
-        }
-      };
-
-      const sessionClientId = (function () {
-        try {
-          const key = 'prep_session_id';
-          let id = sessionStorage.getItem(key);
-          if (!id) {
-            id = 's_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
-            sessionStorage.setItem(key, id);
-          }
-          return id;
-        } catch (e) {
-          return 's_' + Date.now().toString(36);
-        }
-      })();
-
-      const clientPlatform = /iphone|ipad|ipod/i.test(navigator.userAgent)
-        ? 'iPhone'
-        : (/android/i.test(navigator.userAgent) ? 'Android' : 'Web');
-
-      let currentLang = 'zh';
-      let isOperatorLocked = false;
       let savedCount = 0;
       let isBusy = false;
       let mediaStream = null;
-      const sigSet = new Set();
       const savedLogs = [];
-
       let touchStartX = 0;
       let touchStartY = 0;
       let swipeHorizontalExit = false;
-
-      const langZhBtn = document.getElementById('langZhBtn');
-      const langViBtn = document.getElementById('langViBtn');
-      const pageTitle = document.getElementById('pageTitle');
-      const cardNoLabel = document.getElementById('cardNoLabel');
-      const orderNoLabel = document.getElementById('orderNoLabel');
-      const specLabel = document.getElementById('specLabel');
-      const operatorLabel = document.getElementById('operatorLabel');
-      const operatorSelect = document.getElementById('operatorSelect');
-      const operatorLockedBadge = document.getElementById('operatorLockedBadge');
-      const prepDateLabel = document.getElementById('prepDateLabel');
-      const issueDateLabel = document.getElementById('issueDateLabel');
-      const qtyLabel = document.getElementById('qtyLabel');
-      const dueDateLabel = document.getElementById('dueDateLabel');
-      const pickPhotoLabel = document.getElementById('pickPhotoLabel');
-      const tasksLabel = document.getElementById('tasksLabel');
 
       const cardNoInput = document.getElementById('cardNoInput');
       const orderNoInput = document.getElementById('orderNoInput');
@@ -764,393 +437,146 @@
       let calViewYear = new Date().getFullYear();
       let calViewMonth = new Date().getMonth();
 
-      function t() {
-        return I18N[currentLang] || I18N.zh;
-      }
-
-      function formatTasksDisplay(taskKeys) {
-        return taskKeys.map((k) => {
-          const found = TASKS_11.find((item) => item.key === k);
-          return found ? (found[currentLang] || found.zh) : k;
-        }).join('、');
-      }
-
       function renderLogs() {
-        const dict = t();
-        logBox.innerHTML = `<div class="meta-note" id="logSummaryText">${dict.logCount(savedCount)}</div>`;
+        logBox.innerHTML = `<div class="meta-note" id="logSummaryText">本次已登記（${savedCount} 筆）</div>`;
         savedLogs.forEach((item, idx) => {
           const row = document.createElement('div');
           row.className = 'log-row';
-          row.textContent = dict.logItem(idx + 1, {
-            ...item,
-            tasksDisplay: formatTasksDisplay(item.tasks)
-          });
+          row.textContent = `#${idx + 1} [${item.prepDate}] 卡號:${item.cardNo || '-'} | 交期:${item.dueDate || '-'} | 數量:${item.qty || '-'} | ${item.tasks.join('、')}`;
           logBox.appendChild(row);
         });
       }
 
-      function setOperatorLockUI(lockedOp) {
-        const dict = t();
-        if (lockedOp === '宏' || lockedOp === '德') {
-          isOperatorLocked = true;
-          operatorSelect.value = lockedOp;
-          operatorSelect.disabled = true;
-          operatorSelect.setAttribute('aria-disabled', 'true');
-          operatorSelect.style.display = 'none';
-
-          const labelText = lockedOp === '德' ? dict.opDe : dict.opHong;
-          operatorLockedBadge.textContent = `🔒 ${labelText}`;
-          operatorLockedBadge.style.display = 'block';
-        } else {
-          isOperatorLocked = false;
-          operatorSelect.disabled = false;
-          operatorSelect.removeAttribute('aria-disabled');
-          operatorSelect.style.display = 'block';
-          operatorLockedBadge.style.display = 'none';
-        }
-      }
-
-      function applyLanguage(lang) {
-        currentLang = lang === 'vi' ? 'vi' : 'zh';
-        const dict = t();
-        document.documentElement.lang = dict.htmlLang;
-        document.title = dict.pageTitle;
-
-        langZhBtn.classList.toggle('active', currentLang === 'zh');
-        langViBtn.classList.toggle('active', currentLang === 'vi');
-
-        pageTitle.textContent = dict.pageTitle;
-        cardNoLabel.textContent = dict.cardNoLabel;
-        orderNoLabel.textContent = dict.orderNoLabel;
-        specLabel.textContent = dict.specLabel;
-        operatorLabel.textContent = dict.operatorLabel;
-        if (operatorSelect.options.length >= 2) {
-          operatorSelect.options[0].textContent = dict.opHong;
-          operatorSelect.options[1].textContent = dict.opDe;
-        }
-        if (isOperatorLocked) {
-          setOperatorLockUI(operatorSelect.value);
-        }
-
-        prepDateLabel.textContent = dict.prepDateLabel;
-        issueDateLabel.textContent = dict.issueDateLabel;
-        qtyLabel.textContent = dict.qtyLabel;
-        dueDateLabel.textContent = dict.dueDateLabel;
-
-        prepCalBtn.setAttribute('aria-label', dict.prepCalAria);
-        issueCalBtn.setAttribute('aria-label', dict.issueCalAria);
-        dueCalBtn.setAttribute('aria-label', dict.dueCalAria);
-
-        cardNoInput.placeholder = dict.copyPlaceholder;
-        orderNoInput.placeholder = dict.copyPlaceholder;
-        specInput.placeholder = dict.copyPlaceholder;
-        prepDateInput.placeholder = dict.datePlaceholder;
-        issueDateInput.placeholder = dict.datePlaceholder;
-        qtyInput.placeholder = dict.qtyPlaceholder;
-        dueDateInput.placeholder = dict.duePlaceholder;
-
-        calTodayBtn.textContent = dict.calToday;
-        calClearBtn.textContent = dict.calClear;
-
-        openCamBtn.textContent = dict.openCamBtn;
-        pickPhotoLabel.textContent = dict.pickPhotoLabel;
-        tasksLabel.textContent = dict.tasksLabel;
-        resetAllBtn.textContent = dict.resetAllBtn;
-        submitBtn.textContent = dict.submitBtn;
-        modalOkBtn.textContent = dict.modalOkBtn;
-
-        document.querySelectorAll('.task-item .task-text').forEach((span) => {
-          const k = span.getAttribute('data-task-key');
-          const found = TASKS_11.find((item) => item.key === k);
-          if (found) {
-            span.textContent = found[currentLang] || found.zh;
-          }
-        });
-
-        if (calPopup.classList.contains('show')) {
-          renderCalendar();
-        }
-
-        if (centerModal.classList.contains('show')) {
-          const isBusyMode = modalCard.classList.contains('busy');
-          modalTitle.textContent = isBusyMode ? dict.modalTitleBusy : dict.modalTitleWarn;
-        }
-
-        renderLogs();
-      }
-
-      function renderBlankForUnsupportedDevice() {
-        document.title = '';
-        document.body.style.background = '#ffffff';
-        document.body.innerHTML = '';
-      }
-
-      function initLockedSession() {
-        const params = new URLSearchParams(window.location.search);
-        const opParam = params.get('op');
-        const langParam = params.get('lang');
-        const unlock = params.get('unlock') === '1';
-
-        let savedOp = '';
-        let savedLang = '';
-
-        try {
-          if (unlock) {
-            localStorage.removeItem(LOCKED_OP_KEY);
-            localStorage.removeItem(LOCKED_LANG_KEY);
-          } else {
-            savedOp = localStorage.getItem(LOCKED_OP_KEY) || '';
-            savedLang = localStorage.getItem(LOCKED_LANG_KEY) || '';
-          }
-
-          if (opParam === '宏' || opParam === '德') {
-            savedOp = opParam;
-            localStorage.setItem(LOCKED_OP_KEY, opParam);
-          }
-          if (langParam === 'zh' || langParam === 'vi') {
-            savedLang = langParam;
-            localStorage.setItem(LOCKED_LANG_KEY, langParam);
-          }
-        } catch (e) {}
-
-        // 裝置預設鎖定：Android -> 宏/zh，iPhone -> 德/vi；其他裝置／桌機 -> 完全空白
-        let effectiveOp = savedOp;
-        let effectiveLang = savedLang;
-
-        if (!unlock) {
-          if (!effectiveOp) {
-            if (clientPlatform === 'Android') {
-              effectiveOp = '宏';
-            } else if (clientPlatform === 'iPhone') {
-              effectiveOp = '德';
-            }
-          }
-          if (!effectiveLang) {
-            if (clientPlatform === 'Android') {
-              effectiveLang = 'zh';
-            } else if (clientPlatform === 'iPhone') {
-              effectiveLang = 'vi';
-            }
-          }
-        }
-
-        const isMobileSupported = clientPlatform === 'Android' || clientPlatform === 'iPhone';
-        if (!isMobileSupported && !(opParam === '宏' || opParam === '德')) {
-          renderBlankForUnsupportedDevice();
-          return false;
-        }
-
-        if (effectiveLang === 'zh' || effectiveLang === 'vi') {
-          applyLanguage(effectiveLang);
-        }
-
-        if (effectiveOp === '宏' || effectiveOp === '德') {
-          setOperatorLockUI(effectiveOp);
-        } else {
-          setOperatorLockUI('');
-        }
-        return true;
-      }
-
       function openCenterModal(message, mode) {
-        const dict = t();
         const isBusyMode = mode === 'busy';
         modalCard.className = 'modal-card' + (mode ? ' ' + mode : '');
-        modalTitle.textContent = isBusyMode ? dict.modalTitleBusy : dict.modalTitleWarn;
+        modalTitle.textContent = isBusyMode ? '處理中' : '提示';
         modalBody.textContent = String(message || '');
         modalOkBtn.classList.toggle('hidden', isBusyMode);
         centerModal.classList.add('show');
       }
 
-      function hideCenterModal() {
-        centerModal.classList.remove('show');
-      }
+      function hideCenterModal() { centerModal.classList.remove('show'); }
+      function closeCenterModal() { if (!isBusy) hideCenterModal(); }
 
-      function closeCenterModal() {
-        if (isBusy) return;
-        hideCenterModal();
-      }
-
-      function normalizeText(v) {
-        if (v === null || v === undefined) return '';
-        return String(v).replace(/\s+/g, ' ').trim();
-      }
-
-      function normalizeOperator(v) {
-        const s = normalizeText(v);
-        return s === '德' ? '德' : '宏';
-      }
-
+      function normalizeText(v) { return v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); }
       function stripDecimalPart(v) {
         const s = normalizeText(v);
         if (!s) return '';
-        const dotPos = s.indexOf('.');
-        return dotPos === -1 ? s : s.slice(0, dotPos).trim();
+        const i = s.indexOf('.');
+        return i === -1 ? s : s.slice(0, i).trim();
       }
-
-      function isValidYmd(y, m, d) {
-        if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
-        if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
-        const dt = new Date(Date.UTC(y, m - 1, d));
-        return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
-      }
-
       function formatYmd(y, m, d) {
-        if (!isValidYmd(y, m, d)) return '';
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        if (dt.getUTCFullYear() !== y || (dt.getUTCMonth() + 1) !== m || dt.getUTCDate() !== d) return '';
         return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       }
-
       function todayYmd() {
         const d = new Date();
         return formatYmd(d.getFullYear(), d.getMonth() + 1, d.getDate());
       }
-
-      function convertDateOnSubmit(rawVal, refYmd) {
+      function normalizeDateInput(rawVal, refYmd) {
         const s = normalizeText(rawVal);
         if (!s) return '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
 
-        const exactIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-        if (exactIso) {
-          return formatYmd(Number(exactIso[1]), Number(exactIso[2]), Number(exactIso[3])) || s;
+        const ref = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refYmd || '');
+        const baseYear = ref ? Number(ref[1]) : new Date().getFullYear();
+        const baseMonth = ref ? Number(ref[2]) : (new Date().getMonth() + 1);
+
+        const ad = /(\d{4})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
+        if (ad) return formatYmd(Number(ad[1]), Number(ad[2]), Number(ad[3])) || s;
+
+        const roc = /(?:民國)?\s*(\d{2,3})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
+        if (roc && Number(roc[1]) >= 1 && Number(roc[1]) <= 199) {
+          return formatYmd(Number(roc[1]) + 1911, Number(roc[2]), Number(roc[3])) || s;
         }
 
-        const refMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refYmd || '');
-        const baseYear = refMatch ? Number(refMatch[1]) : Number(todayYmd().slice(0, 4));
-        const baseMonth = refMatch ? Number(refMatch[2]) : Number(todayYmd().slice(5, 7));
+        const c8 = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+        if (c8) return formatYmd(Number(c8[1]), Number(c8[2]), Number(c8[3])) || s;
 
-        const adMatch = /(\d{4})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
-        if (adMatch) {
-          return formatYmd(Number(adMatch[1]), Number(adMatch[2]), Number(adMatch[3]));
+        const md = /^(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?$/.exec(s);
+        if (md) {
+          const m = Number(md[1]);
+          const d = Number(md[2]);
+          const y = (baseMonth >= 11 && m <= 2) ? baseYear + 1 : baseYear;
+          return formatYmd(y, m, d) || s;
         }
-
-        const rocMatch = /(?:民國)?\s*(\d{2,3})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
-        if (rocMatch) {
-          const rocYear = Number(rocMatch[1]);
-          if (rocYear >= 1 && rocYear <= 199) {
-            return formatYmd(rocYear + 1911, Number(rocMatch[2]), Number(rocMatch[3]));
-          }
-        }
-
-        const compact8 = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
-        if (compact8) {
-          return formatYmd(Number(compact8[1]), Number(compact8[2]), Number(compact8[3]));
-        }
-
-        const mdMatch = /^(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?$/.exec(s);
-        if (mdMatch) {
-          const m = Number(mdMatch[1]);
-          const d = Number(mdMatch[2]);
-          let y = baseYear;
-          if (baseMonth >= 11 && m <= 2) {
-            y = baseYear + 1;
-          }
-          return formatYmd(y, m, d);
-        }
-
         return s;
       }
 
-      /* 自訂月曆邏輯（點選日期直接填入並自動關閉） */
-      function closeCalendarPopup() {
-        calPopup.classList.remove('show');
-        activeCalInput = null;
-      }
-
+      function closeCalendarPopup() { calPopup.classList.remove('show'); activeCalInput = null; }
       function renderCalendar() {
-        const dict = t();
         calMonthLabel.textContent = `${calViewYear} / ${String(calViewMonth + 1).padStart(2, '0')}`;
         calDaysGrid.innerHTML = '';
-
-        dict.calDows.forEach((w) => {
+        ['日', '一', '二', '三', '四', '五', '六'].forEach((w) => {
           const h = document.createElement('div');
           h.className = 'cal-dow';
           h.textContent = w;
           calDaysGrid.appendChild(h);
         });
-
-        const currentSelected = activeCalInput ? normalizeText(activeCalInput.value) : '';
+        const selected = activeCalInput ? normalizeText(activeCalInput.value) : '';
         const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
         const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-
-        for (let i = 0; i < firstDay; i++) {
-          calDaysGrid.appendChild(document.createElement('div'));
-        }
-
+        for (let i = 0; i < firstDay; i++) calDaysGrid.appendChild(document.createElement('div'));
         for (let d = 1; d <= daysInMonth; d++) {
           const ymd = formatYmd(calViewYear, calViewMonth + 1, d);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'cal-day-btn' + (ymd === currentSelected ? ' selected' : '');
+          btn.className = 'cal-day-btn' + (ymd === selected ? ' selected' : '');
           btn.textContent = String(d);
           btn.addEventListener('click', () => {
-            if (activeCalInput) {
-              activeCalInput.value = ymd;
-              activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
-            }
+            if (activeCalInput) activeCalInput.value = ymd;
             closeCalendarPopup();
           });
           calDaysGrid.appendChild(btn);
         }
       }
-
       function openCalendarFor(inputEl) {
         if (isBusy || !inputEl) return;
         activeCalInput = inputEl;
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalizeText(inputEl.value));
-        if (m) {
-          calViewYear = Number(m[1]);
-          calViewMonth = Number(m[2]) - 1;
-        } else {
-          const now = new Date();
-          calViewYear = now.getFullYear();
-          calViewMonth = now.getMonth();
-        }
+        const now = new Date();
+        calViewYear = m ? Number(m[1]) : now.getFullYear();
+        calViewMonth = m ? Number(m[2]) - 1 : now.getMonth();
         renderCalendar();
         calPopup.classList.add('show');
       }
 
       function renderTasks() {
         tasksGrid.innerHTML = '';
-        TASKS_11.forEach((item) => {
+        TASKS_11.forEach((name) => {
           const lbl = document.createElement('label');
           lbl.className = 'task-item';
-          lbl.innerHTML = `<input type="checkbox" class="task-cb" value="${item.key}" /><span class="task-text" data-task-key="${item.key}">${item[currentLang] || item.zh}</span>`;
+          lbl.innerHTML = `<input type="checkbox" class="task-cb" value="${name}" /><span class="task-text">${name}</span>`;
           tasksGrid.appendChild(lbl);
         });
       }
 
       function stopCameraStream() {
         if (mediaStream) {
-          mediaStream.getTracks().forEach((track) => track.stop());
+          mediaStream.getTracks().forEach((tr) => tr.stop());
           mediaStream = null;
         }
         camVideo.srcObject = null;
         camModal.classList.remove('show');
       }
 
-      function clearPhotoInputs() {
-        photoInput.value = '';
-      }
-
       function renderRectRotatedBase64(source, cropX, cropY, cropW, cropH) {
-        const maxWidth = 1024;
-        const scale = Math.min(1, maxWidth / cropH);
+        const scale = Math.min(1, 1024 / cropH);
         const rotW = Math.max(1, Math.round(cropH * scale));
         const rotH = Math.max(1, Math.round(cropW * scale));
-
         const canvas = document.createElement('canvas');
         canvas.width = rotW;
         canvas.height = rotH;
         const ctx = canvas.getContext('2d');
-
         ctx.translate(rotW, 0);
         ctx.rotate(Math.PI / 2);
         ctx.drawImage(source, cropX, cropY, cropW, cropH, 0, 0, rotH, rotW);
-
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        const b64 = canvas.toDataURL('image/jpeg', 0.72).split(',')[1] || '';
         canvas.width = 0;
         canvas.height = 0;
-        return dataUrl.split(',')[1] || '';
+        return b64;
       }
 
       function computeVisibleRoiRect() {
@@ -1158,24 +584,15 @@
         const vh = camVideo.videoHeight;
         const vRect = camVideo.getBoundingClientRect();
         const rRect = roiGuide.getBoundingClientRect();
-
         const elemW = vRect.width || window.innerWidth;
         const elemH = vRect.height || window.innerHeight;
-
         const scale = Math.max(elemW / vw, elemH / vh);
-        const drawnW = vw * scale;
-        const drawnH = vh * scale;
-        const offsetX = (elemW - drawnW) / 2;
-        const offsetY = (elemH - drawnH) / 2;
-
-        const relLeft = rRect.left - vRect.left;
-        const relTop = rRect.top - vRect.top;
-
-        const cropX = Math.max(0, Math.min(vw - 1, Math.round((relLeft - offsetX) / scale)));
-        const cropY = Math.max(0, Math.min(vh - 1, Math.round((relTop - offsetY) / scale)));
+        const offsetX = (elemW - vw * scale) / 2;
+        const offsetY = (elemH - vh * scale) / 2;
+        const cropX = Math.max(0, Math.min(vw - 1, Math.round((rRect.left - vRect.left - offsetX) / scale)));
+        const cropY = Math.max(0, Math.min(vh - 1, Math.round((rRect.top - vRect.top - offsetY) / scale)));
         const cropW = Math.max(1, Math.min(vw - cropX, Math.round(rRect.width / scale)));
         const cropH = Math.max(1, Math.min(vh - cropY, Math.round(rRect.height / scale)));
-
         return { cropX, cropY, cropW, cropH };
       }
 
@@ -1183,127 +600,71 @@
         const resp = await fetch(DEFAULT_GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'ocr',
-            apiKey: DEFAULT_API_KEY,
-            mimeType: 'image/jpeg',
-            imageBase64: base64
-          })
+          body: JSON.stringify({ action: 'ocr', apiKey: DEFAULT_API_KEY, mimeType: 'image/jpeg', imageBase64: base64 })
         });
         const data = await resp.json();
-        if (!data || !data.ok) {
-          throw new Error((data && data.error) || '擷取文字失敗');
-        }
+        if (!data || !data.ok) throw new Error((data && data.error) || '擷取文字失敗');
         return data.fields || {};
       }
 
       function bindExtractedFields(f) {
         const obj = f || {};
         const rawIssue = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
-        if (/^\d{4}-\d{2}-\d{2}$/.test(rawIssue)) {
-          issueDateInput.value = rawIssue;
-        }
-
+        if (/^\d{4}-\d{2}-\d{2}$/.test(rawIssue)) issueDateInput.value = rawIssue;
         cardNoInput.value = normalizeText(obj['卡號'] !== undefined ? obj['卡號'] : obj.k);
         orderNoInput.value = normalizeText(obj['訂單號碼'] !== undefined ? obj['訂單號碼'] : obj.o);
         specInput.value = normalizeText(obj['品名規格'] !== undefined ? obj['品名規格'] : obj.s);
-
-        const rawQty = obj['數量'] !== undefined ? obj['數量'] : obj.q;
-        qtyInput.value = stripDecimalPart(rawQty);
-
+        qtyInput.value = stripDecimalPart(obj['數量'] !== undefined ? obj['數量'] : obj.q);
         const rawDue = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
-        if (rawDue) {
-          dueDateInput.value = rawDue;
-        }
+        if (rawDue) dueDateInput.value = rawDue;
       }
 
       async function openBuiltInCamera() {
-        if (isBusy) return;
-        const dict = t();
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          openCenterModal(dict.noCamSupport, 'warn');
-          return;
-        }
-
-        try {
-          stopCameraStream();
-          mediaStream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: 'environment' },
-              width: { ideal: 1920 },
-              height: { ideal: 1080 }
-            },
-            audio: false
-          });
-          camVideo.srcObject = mediaStream;
-          camModal.classList.add('show');
-        } catch (err) {
-          openCenterModal(dict.camFail, 'warn');
-        }
+        if (isBusy || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        stopCameraStream();
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        camVideo.srcObject = mediaStream;
+        camModal.classList.add('show');
       }
 
       async function snapFromBuiltInCamera() {
-        if (isBusy) return;
-        const dict = t();
-        const vw = camVideo.videoWidth;
-        const vh = camVideo.videoHeight;
-        if (!vw || !vh) {
-          openCenterModal(dict.camNotReady, 'warn');
-          return;
-        }
-
+        if (isBusy || !camVideo.videoWidth || !camVideo.videoHeight) return;
         const roi = computeVisibleRoiRect();
         const base64 = renderRectRotatedBase64(camVideo, roi.cropX, roi.cropY, roi.cropW, roi.cropH);
         stopCameraStream();
-
         isBusy = true;
-        openCenterModal(dict.ocrBusy, 'busy');
+        openCenterModal('擷取中...', 'busy');
         try {
-          const fields = await sendOcrBase64(base64);
-          bindExtractedFields(fields);
+          bindExtractedFields(await sendOcrBase64(base64));
           hideCenterModal();
         } catch (err) {
-          openCenterModal(dict.ocrFailPrefix + (err && err.message ? err.message : String(err)), 'warn');
+          openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           isBusy = false;
         }
       }
 
       async function handlePickedPhoto(file) {
-        if (isBusy) return;
-        const dict = t();
-        if (!file || !file.type.startsWith('image/')) {
-          clearPhotoInputs();
-          openCenterModal(dict.invalidImage, 'warn');
-          return;
-        }
-
+        if (isBusy || !file) return;
         isBusy = true;
-        openCenterModal(dict.ocrBusy, 'busy');
+        openCenterModal('擷取中...', 'busy');
         let base64 = '';
         const bitmap = await createImageBitmap(file);
         try {
-          const sw = bitmap.width;
-          const sh = bitmap.height;
-          const cropX = 0;
-          const cropY = 0;
-          const cropW = Math.max(1, Math.round(sw * 0.5));
-          const cropH = sh;
-          base64 = renderRectRotatedBase64(bitmap, cropX, cropY, cropW, cropH);
+          base64 = renderRectRotatedBase64(bitmap, 0, 0, Math.max(1, Math.round(bitmap.width * 0.5)), bitmap.height);
         } finally {
-          if (typeof bitmap.close === 'function') {
-            bitmap.close();
-          }
+          if (typeof bitmap.close === 'function') bitmap.close();
         }
-
         try {
-          const fields = await sendOcrBase64(base64);
-          bindExtractedFields(fields);
+          bindExtractedFields(await sendOcrBase64(base64));
           hideCenterModal();
         } catch (err) {
-          openCenterModal(dict.ocrFailPrefix + (err && err.message ? err.message : String(err)), 'warn');
+          openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
-          clearPhotoInputs();
+          photoInput.value = '';
           isBusy = false;
         }
       }
@@ -1316,78 +677,37 @@
         qtyInput.value = '';
         dueDateInput.value = '';
         prepDateInput.value = todayYmd();
-        if (!isOperatorLocked) {
-          operatorSelect.value = '宏';
-        }
         document.querySelectorAll('.task-cb').forEach((cb) => { cb.checked = false; });
-        clearPhotoInputs();
+        photoInput.value = '';
       }
 
       async function submitRecord() {
         if (isBusy) return;
-        const dict = t();
-
         const nowYmd = todayYmd();
-        const prepRaw = normalizeText(prepDateInput.value);
-        const issueRaw = normalizeText(issueDateInput.value);
-        const dueRaw = normalizeText(dueDateInput.value);
-
-        const prepYmd = prepRaw ? (convertDateOnSubmit(prepRaw, nowYmd) || prepRaw) : nowYmd;
-        const issueYmd = issueRaw ? (convertDateOnSubmit(issueRaw, prepYmd) || issueRaw) : '';
-        const dueYmd = dueRaw ? (convertDateOnSubmit(dueRaw, issueYmd || prepYmd) || dueRaw) : '';
-
+        const prepYmd = normalizeDateInput(prepDateInput.value, nowYmd) || nowYmd;
+        const issueYmd = normalizeDateInput(issueDateInput.value, prepYmd);
+        const dueYmd = normalizeDateInput(dueDateInput.value, issueYmd || prepYmd);
         prepDateInput.value = prepYmd;
         issueDateInput.value = issueYmd;
         dueDateInput.value = dueYmd;
 
         const tasks = Array.from(document.querySelectorAll('.task-cb:checked')).map((cb) => cb.value);
-        const cleanQty = stripDecimalPart(qtyInput.value);
-        qtyInput.value = cleanQty;
-        const operator = normalizeOperator(operatorSelect.value);
-
         const payload = {
           action: 'submit',
           apiKey: DEFAULT_API_KEY,
-          clientId: sessionClientId,
-          platform: clientPlatform,
-          '操作人員': operator,
-          operator: operator,
           '備料日期': prepYmd,
           '開單日': issueYmd,
           '卡號': normalizeText(cardNoInput.value),
           '訂單號碼': normalizeText(orderNoInput.value),
           '品名規格': normalizeText(specInput.value),
-          '數量': cleanQty,
+          '數量': stripDecimalPart(qtyInput.value),
           '交貨日期': dueYmd,
           tasks: tasks
         };
 
-        if (!payload['卡號'] && !payload['訂單號碼'] && !payload['品名規格']) {
-          openCenterModal(dict.missingContent, 'warn');
-          return;
-        }
-        if (tasks.length === 0) {
-          openCenterModal(dict.missingTask, 'warn');
-          return;
-        }
-
-        const sig = [
-          payload['開單日'].toUpperCase(),
-          payload['卡號'].toUpperCase(),
-          payload['訂單號碼'].toUpperCase(),
-          payload['數量'].toUpperCase(),
-          TASKS_11.map((item) => (tasks.includes(item.key) ? 'V' : '')).join(',')
-        ].join('||');
-
-        if (sigSet.has(sig)) {
-          openCenterModal(dict.duplicateMsg, 'warn');
-          return;
-        }
-
         isBusy = true;
         submitBtn.disabled = true;
-        openCenterModal(dict.submitBusy, 'busy');
-
+        openCenterModal('送出中...', 'busy');
         try {
           const resp = await fetch(DEFAULT_GAS_URL, {
             method: 'POST',
@@ -1395,155 +715,63 @@
             body: JSON.stringify(payload)
           });
           const data = await resp.json();
-          if (!data || !data.ok) {
-            throw new Error((data && data.error) || '寫入失敗');
-          }
-
-          sigSet.add(sig);
+          if (!data || !data.ok) throw new Error((data && data.error) || '寫入失敗');
           savedCount += 1;
           savedLogs.push({
             prepDate: payload['備料日期'],
-            operator: operator,
             cardNo: payload['卡號'],
             dueDate: payload['交貨日期'],
             qty: payload['數量'],
             tasks: tasks
           });
           renderLogs();
-
           clearAllFieldsAndPhoto();
           hideCenterModal();
         } catch (err) {
-          openCenterModal(dict.submitFailPrefix + (err && err.message ? err.message : String(err)), 'warn');
+          openCenterModal('送出失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           submitBtn.disabled = false;
           isBusy = false;
         }
       }
 
-      // 防止部分 WebView 忽略 disabled 仍展開選單
-      ['mousedown', 'touchstart', 'pointerdown'].forEach((evt) => {
-        operatorSelect.addEventListener(evt, (e) => {
-          if (isOperatorLocked || operatorSelect.disabled) {
-            e.preventDefault();
-            e.stopPropagation();
-            operatorSelect.blur();
-          }
-        }, { passive: false });
-      });
-
-      // 相機觸控拍照 / 左右滑動離開
       camModal.addEventListener('touchstart', (e) => {
         if (!e.touches || !e.touches.length) return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
         swipeHorizontalExit = false;
       }, { passive: true });
-
       camModal.addEventListener('touchmove', (e) => {
         if (!e.touches || !e.touches.length) return;
         const dx = Math.abs(e.touches[0].clientX - touchStartX);
         const dy = Math.abs(e.touches[0].clientY - touchStartY);
-        if (dx > 36 && dx > dy * 1.2) {
-          swipeHorizontalExit = true;
-        }
+        if (dx > 36 && dx > dy * 1.2) swipeHorizontalExit = true;
       }, { passive: true });
+      camModal.addEventListener('touchend', () => { swipeHorizontalExit ? stopCameraStream() : snapFromBuiltInCamera(); });
+      camModal.addEventListener('click', () => { if (!isBusy) snapFromBuiltInCamera(); });
 
-      camModal.addEventListener('touchend', () => {
-        if (swipeHorizontalExit) {
-          stopCameraStream();
-        } else {
-          snapFromBuiltInCamera();
-        }
-      });
-
-      camModal.addEventListener('click', () => {
-        if (isBusy) return;
-        snapFromBuiltInCamera();
-      });
-
-      // 三顆日曆按鈕與唯讀日期欄位皆走自訂月曆
-      prepCalBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openCalendarFor(prepDateInput);
-      });
-      issueCalBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openCalendarFor(issueDateInput);
-      });
-      dueCalBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openCalendarFor(dueDateInput);
-      });
-
+      prepCalBtn.addEventListener('click', (e) => { e.preventDefault(); openCalendarFor(prepDateInput); });
+      issueCalBtn.addEventListener('click', (e) => { e.preventDefault(); openCalendarFor(issueDateInput); });
+      dueCalBtn.addEventListener('click', (e) => { e.preventDefault(); openCalendarFor(dueDateInput); });
       prepDateInput.addEventListener('click', () => openCalendarFor(prepDateInput));
       issueDateInput.addEventListener('click', () => openCalendarFor(issueDateInput));
 
-      calPrevBtn.addEventListener('click', () => {
-        calViewMonth -= 1;
-        if (calViewMonth < 0) {
-          calViewMonth = 11;
-          calViewYear -= 1;
-        }
-        renderCalendar();
-      });
-      calNextBtn.addEventListener('click', () => {
-        calViewMonth += 1;
-        if (calViewMonth > 11) {
-          calViewMonth = 0;
-          calViewYear += 1;
-        }
-        renderCalendar();
-      });
-      calTodayBtn.addEventListener('click', () => {
-        if (activeCalInput) {
-          activeCalInput.value = todayYmd();
-          activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        closeCalendarPopup();
-      });
-      calClearBtn.addEventListener('click', () => {
-        if (activeCalInput) {
-          activeCalInput.value = '';
-          activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        closeCalendarPopup();
-      });
-      calPopup.addEventListener('click', (e) => {
-        if (e.target === calPopup) closeCalendarPopup();
-      });
-
-      langZhBtn.addEventListener('click', () => applyLanguage('zh'));
-      langViBtn.addEventListener('click', () => applyLanguage('vi'));
+      calPrevBtn.addEventListener('click', () => { calViewMonth -= 1; if (calViewMonth < 0) { calViewMonth = 11; calViewYear -= 1; } renderCalendar(); });
+      calNextBtn.addEventListener('click', () => { calViewMonth += 1; if (calViewMonth > 11) { calViewMonth = 0; calViewYear += 1; } renderCalendar(); });
+      calTodayBtn.addEventListener('click', () => { if (activeCalInput) activeCalInput.value = todayYmd(); closeCalendarPopup(); });
+      calClearBtn.addEventListener('click', () => { if (activeCalInput) activeCalInput.value = ''; closeCalendarPopup(); });
+      calPopup.addEventListener('click', (e) => { if (e.target === calPopup) closeCalendarPopup(); });
 
       modalOkBtn.addEventListener('click', closeCenterModal);
-      centerModal.addEventListener('click', (e) => {
-        if (e.target === centerModal) closeCenterModal();
-      });
-
+      centerModal.addEventListener('click', (e) => { if (e.target === centerModal) closeCenterModal(); });
       openCamBtn.addEventListener('click', openBuiltInCamera);
-
-      photoInput.addEventListener('change', (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (f) handlePickedPhoto(f);
-      });
-
-      qtyInput.addEventListener('blur', () => {
-        qtyInput.value = stripDecimalPart(qtyInput.value);
-      });
-
-      resetAllBtn.addEventListener('click', () => {
-        clearAllFieldsAndPhoto();
-      });
+      photoInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handlePickedPhoto(e.target.files[0]); });
+      resetAllBtn.addEventListener('click', clearAllFieldsAndPhoto);
       submitBtn.addEventListener('click', submitRecord);
 
       renderTasks();
       prepDateInput.value = todayYmd();
-      applyLanguage('zh');
-      initLockedSession();
+      renderLogs();
     })();
   </script>
 </body>

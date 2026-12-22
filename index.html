@@ -14,9 +14,10 @@
       color: #0f172a;
       overflow-x: hidden;
     }
-    .page { max-width: 640px; margin: 0 auto; }
-    .header-bar { display: flex; align-items: center; justify-content: center; margin: 0 0 8px; }
-    .page-title { margin: 0; text-align: center; font-size: 19px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+    }
     .card {
       background: #ffffff;
       border-radius: 12px;
@@ -29,7 +30,7 @@
       background: #ffffff;
       border-radius: 12px;
       padding: 8px 10px;
-      margin: 8px 0;
+      margin: 0 0 8px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
       display: grid;
@@ -52,7 +53,16 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-action.secondary { background: #0f766e; border-color: #0f766e; }
+    .btn-action.secondary {
+      background: #0f766e;
+      border-color: #0f766e;
+    }
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     .btn-sub {
       padding: 7px 10px;
       border-radius: 8px;
@@ -74,8 +84,13 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .field { margin-bottom: 7px; min-width: 0; }
-    .field:last-child { margin-bottom: 0; }
+    .field {
+      margin-bottom: 7px;
+      min-width: 0;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
     .field label {
       display: block;
       font-size: 12px;
@@ -100,9 +115,20 @@
       color: #0f172a;
       line-height: 1.25;
     }
-    .date-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
-    .date-wrap input[type="text"] { padding-right: 30px; }
-    .date-wrap input[readonly] { background: #ffffff; cursor: pointer; }
+    .date-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+    }
+    .date-wrap input[type="text"] {
+      padding-right: 30px;
+    }
+    .date-wrap input[readonly] {
+      background: #ffffff;
+      cursor: pointer;
+    }
     .cal-btn {
       position: absolute;
       right: 2px;
@@ -116,11 +142,27 @@
       cursor: pointer;
       line-height: 1;
     }
-    .field input::placeholder { color: #94a3b8; }
-    .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 7px; }
-    .row-2:last-child { margin-bottom: 0; }
-    .row-2 .field { margin-bottom: 0; }
-    .tasks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 4px 0 8px; }
+    .field input::placeholder {
+      color: #94a3b8;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .row-2:last-child {
+      margin-bottom: 0;
+    }
+    .row-2 .field {
+      margin-bottom: 0;
+    }
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      margin: 4px 0 8px;
+    }
     .task-item {
       display: flex;
       align-items: center;
@@ -135,13 +177,35 @@
       cursor: pointer;
       line-height: 1.2;
     }
-    .task-item input { width: 15px; height: 15px; margin: 0; flex-shrink: 0; }
-    .task-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .meta-note { font-size: 12px; color: #64748b; }
+    .task-item input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .task-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .meta-note {
+      font-size: 12px;
+      color: #64748b;
+    }
     .hidden-input { display: none; }
-    .log-box { margin-top: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #334155; }
-    .log-row { padding: 3px 0; border-bottom: 1px solid #f1f5f9; }
+    .log-box {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #334155;
+    }
+    .log-row {
+      padding: 3px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
 
+    /* 全螢幕網頁內建即時相機（無底部按鈕，觸控拍照、左右滑動離開） */
     .cam-fullscreen {
       display: none;
       position: fixed;
@@ -153,8 +217,17 @@
       overflow: hidden;
       touch-action: pan-y;
     }
-    .cam-fullscreen.show { display: block; }
-    #camVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-fullscreen.show {
+      display: block;
+    }
+    #camVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .roi-guide {
       position: absolute;
       top: 0;
@@ -166,6 +239,7 @@
       pointer-events: none;
     }
 
+    /* 自訂月曆彈窗（點選日期直接填入並自動關閉） */
     .cal-backdrop {
       display: none;
       position: fixed;
@@ -176,7 +250,9 @@
       justify-content: center;
       padding: 16px;
     }
-    .cal-backdrop.show { display: flex; }
+    .cal-backdrop.show {
+      display: flex;
+    }
     .cal-card {
       width: 100%;
       max-width: 328px;
@@ -186,7 +262,13 @@
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
       border: 1px solid #cbd5e1;
     }
-    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
     .cal-nav-btn {
       padding: 5px 10px;
       border: 1px solid #cbd5e1;
@@ -197,9 +279,24 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .cal-month-label { font-size: 15px; font-weight: 800; color: #0f172a; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 13px; }
-    .cal-dow { padding: 4px 0; font-size: 12px; font-weight: 700; color: #64748b; }
+    .cal-month-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .cal-dow {
+      padding: 4px 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
     .cal-day-btn {
       padding: 8px 0;
       border: 1px solid #e2e8f0;
@@ -210,8 +307,17 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .cal-day-btn.selected { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
-    .cal-footer { display: flex; justify-content: space-between; margin-top: 8px; gap: 8px; }
+    .cal-day-btn.selected {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .cal-footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      gap: 8px;
+    }
     .cal-foot-btn {
       flex: 1;
       padding: 7px 8px;
@@ -224,6 +330,7 @@
       cursor: pointer;
     }
 
+    /* 畫面正中央彈窗 */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -234,10 +341,12 @@
       justify-content: center;
       padding: 16px;
     }
-    .modal-backdrop.show { display: flex; }
+    .modal-backdrop.show {
+      display: flex;
+    }
     .modal-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 440px;
       background: #ffffff;
       border-radius: 14px;
       padding: 18px;
@@ -247,7 +356,12 @@
     }
     .modal-card.warn { border-color: #ef4444; }
     .modal-card.busy { border-color: #0284c7; }
-    .modal-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; color: #0f172a; }
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
     .modal-card.warn .modal-title { color: #b91c1c; }
     .modal-card.busy .modal-title { color: #0369a1; }
     .modal-body {
@@ -258,6 +372,21 @@
       word-break: break-word;
       margin-bottom: 16px;
     }
+    .log-modal-list {
+      max-height: 58dvh;
+      overflow-y: auto;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .log-modal-item {
+      padding: 8px 4px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .log-status-ok { color: #0f766e; font-weight: 700; }
+    .log-status-err { color: #b91c1c; font-weight: 700; }
     .modal-btn {
       min-width: 110px;
       padding: 10px 18px;
@@ -274,8 +403,10 @@
 </head>
 <body>
   <div class="page">
-    <div class="header-bar">
-      <h1 class="page-title" id="pageTitle">備料即時登記</h1>
+    <div class="mid-bar">
+      <button type="button" class="btn-action" id="openCamBtn">📷 掃描</button>
+      <button type="button" class="btn-action secondary" id="pickPhotoBtn">🖼️ 選擇照片</button>
+      <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
     </div>
 
     <section class="card">
@@ -327,35 +458,32 @@
       </div>
     </section>
 
-    <div class="mid-bar">
-      <button type="button" class="btn-action" id="openCamBtn">📷 掃描</button>
-      <label class="btn-action secondary" for="photoInput" id="pickPhotoLabel">🖼️ 選擇照片</label>
-      <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
-    </div>
-
-    <section class="card">
+    <section class="card" style="margin-top: 8px;">
       <div class="field">
         <label>備料項目（共 11 項）</label>
         <div class="tasks-grid" id="tasksGrid"></div>
       </div>
 
-      <div style="margin-bottom: 6px;">
-        <button type="button" class="btn-sub" style="width: 100%;" id="resetAllBtn">清空重填</button>
+      <div class="btn-row-2">
+        <button type="button" class="btn-sub" id="resetAllBtn">清空重填</button>
+        <button type="button" class="btn-sub" id="openLogModalBtn">📋 作業日誌</button>
       </div>
 
       <button type="button" class="btn-primary" id="submitBtn">送出登記</button>
 
       <div class="log-box" id="logBox">
-        <div class="meta-note" id="logSummaryText">本次已登記（0 筆）</div>
+        <div class="meta-note" id="logSummaryText">本日已送出（0 筆）</div>
       </div>
     </section>
   </div>
 
+  <!-- 全螢幕網頁內建即時相機（觸控拍照 / 左右滑動離開） -->
   <div id="camModal" class="cam-fullscreen" role="dialog" aria-modal="true">
     <video id="camVideo" autoplay playsinline muted></video>
     <div id="roiGuide" class="roi-guide"></div>
   </div>
 
+  <!-- 自訂月曆彈窗（點選日期立即填入並自動關閉） -->
   <div id="calPopup" class="cal-backdrop" role="dialog" aria-modal="true">
     <div class="cal-card">
       <div class="cal-head">
@@ -371,6 +499,16 @@
     </div>
   </div>
 
+  <!-- 作業日誌彈窗（保留至當天 24:00 自動清除） -->
+  <div id="logModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 class="modal-title" id="logModalTitle">作業日誌</h2>
+      <div class="log-modal-list" id="logModalList"></div>
+      <button type="button" class="modal-btn" id="logModalCloseBtn">關閉</button>
+    </div>
+  </div>
+
+  <!-- 畫面正中央彈窗 -->
   <div id="centerModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div id="modalCard" class="modal-card">
       <h2 id="modalTitle" class="modal-title">提示</h2>
@@ -383,16 +521,45 @@
     (function () {
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwpbSXvHaZOzeHeLP1mc-UsioCCvjfsb3BZYVKP6wVStC9Rv0U16hQ34wWVpjzhrtKb/exec';
       const DEFAULT_API_KEY = 'd15a030b-1014-4236-9897-baf11e72f0d58ebdccf7-02f1-40e4-b95b-c9a0385c25ea';
+      const DAILY_LOG_STORAGE_KEY = 'prep_daily_work_logs_v1';
 
       const TASKS_11 = [
-        '物料', '物料分條', '備料切膠', '備膠貼合', '備料整平', '備料印刷',
-        '備料送廠外加工', '印刷入料', '導電泡棉入料', '泡棉送剖', '叫料'
+        '物料',
+        '物料分條',
+        '備料切膠',
+        '備膠貼合',
+        '備料整平',
+        '備料印刷',
+        '備料送廠外加工',
+        '印刷入料',
+        '導電泡棉入料',
+        '泡棉送剖',
+        '叫料'
       ];
 
-      let savedCount = 0;
+      const sessionClientId = (function () {
+        try {
+          const key = 'prep_session_id';
+          let id = sessionStorage.getItem(key);
+          if (!id) {
+            id = 's_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+            sessionStorage.setItem(key, id);
+          }
+          return id;
+        } catch (e) {
+          return 's_' + Date.now().toString(36);
+        }
+      })();
+
+      const clientPlatform = /iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? 'iPhone'
+        : (/android/i.test(navigator.userAgent) ? 'Android' : 'Web');
+
       let isBusy = false;
+      let isPickingPhoto = false;
       let mediaStream = null;
-      const savedLogs = [];
+      let dailyLogs = [];
+
       let touchStartX = 0;
       let touchStartY = 0;
       let swipeHorizontalExit = false;
@@ -409,6 +576,7 @@
       const dueCalBtn = document.getElementById('dueCalBtn');
 
       const openCamBtn = document.getElementById('openCamBtn');
+      const pickPhotoBtn = document.getElementById('pickPhotoBtn');
       const photoInput = document.getElementById('photoInput');
       const camModal = document.getElementById('camModal');
       const camVideo = document.getElementById('camVideo');
@@ -424,8 +592,14 @@
 
       const tasksGrid = document.getElementById('tasksGrid');
       const resetAllBtn = document.getElementById('resetAllBtn');
+      const openLogModalBtn = document.getElementById('openLogModalBtn');
       const submitBtn = document.getElementById('submitBtn');
       const logBox = document.getElementById('logBox');
+
+      const logModal = document.getElementById('logModal');
+      const logModalTitle = document.getElementById('logModalTitle');
+      const logModalList = document.getElementById('logModalList');
+      const logModalCloseBtn = document.getElementById('logModalCloseBtn');
 
       const centerModal = document.getElementById('centerModal');
       const modalCard = document.getElementById('modalCard');
@@ -437,146 +611,281 @@
       let calViewYear = new Date().getFullYear();
       let calViewMonth = new Date().getMonth();
 
+      function normalizeText(v) {
+        if (v === null || v === undefined) return '';
+        return String(v).replace(/\s+/g, ' ').trim();
+      }
+
+      function stripDecimalPart(v) {
+        const s = normalizeText(v);
+        if (!s) return '';
+        const dotPos = s.indexOf('.');
+        return dotPos === -1 ? s : s.slice(0, dotPos).trim();
+      }
+
+      function isValidYmd(y, m, d) {
+        if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+        if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
+      }
+
+      function formatYmd(y, m, d) {
+        if (!isValidYmd(y, m, d)) return '';
+        return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+
+      function todayYmd() {
+        const d = new Date();
+        return formatYmd(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      }
+
+      function nowHm() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function syncDailyLogs() {
+        const today = todayYmd();
+        try {
+          const raw = localStorage.getItem(DAILY_LOG_STORAGE_KEY);
+          if (!raw) {
+            dailyLogs = [];
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || parsed.date !== today || !Array.isArray(parsed.entries)) {
+            dailyLogs = [];
+            localStorage.setItem(DAILY_LOG_STORAGE_KEY, JSON.stringify({ date: today, entries: [] }));
+            return;
+          }
+          dailyLogs = parsed.entries;
+        } catch (e) {
+          dailyLogs = [];
+        }
+      }
+
+      function saveDailyLogs() {
+        const today = todayYmd();
+        try {
+          localStorage.setItem(DAILY_LOG_STORAGE_KEY, JSON.stringify({
+            date: today,
+            entries: dailyLogs
+          }));
+        } catch (e) {}
+      }
+
+      function appendDailyLog(entry) {
+        syncDailyLogs();
+        dailyLogs.push(entry);
+        saveDailyLogs();
+        renderLogs();
+      }
+
+      function updateDailyLogStatus(id, statusText, isError) {
+        syncDailyLogs();
+        const target = dailyLogs.find((item) => item.id === id);
+        if (target) {
+          target.status = statusText;
+          target.isError = !!isError;
+          saveDailyLogs();
+          renderLogs();
+        }
+      }
+
       function renderLogs() {
-        logBox.innerHTML = `<div class="meta-note" id="logSummaryText">本次已登記（${savedCount} 筆）</div>`;
-        savedLogs.forEach((item, idx) => {
+        syncDailyLogs();
+        logBox.innerHTML = `<div class="meta-note" id="logSummaryText">本日已送出（${dailyLogs.length} 筆）</div>`;
+        dailyLogs.forEach((item, idx) => {
           const row = document.createElement('div');
           row.className = 'log-row';
-          row.textContent = `#${idx + 1} [${item.prepDate}] 卡號:${item.cardNo || '-'} | 交期:${item.dueDate || '-'} | 數量:${item.qty || '-'} | ${item.tasks.join('、')}`;
+          row.textContent = `#${idx + 1} [${item.time}] 卡號:${item.cardNo} | 單號:${item.orderNo || '-'} | 數量:${item.qty} | 交期:${item.dueDate} (${item.status || '已送出'})`;
           logBox.appendChild(row);
         });
+
+        logModalTitle.textContent = `作業日誌（${todayYmd()}，共 ${dailyLogs.length} 筆）`;
+        if (!dailyLogs.length) {
+          logModalList.innerHTML = '<div class="log-modal-item meta-note">今日尚無送出紀錄</div>';
+          return;
+        }
+        logModalList.innerHTML = dailyLogs.map((item, idx) => {
+          const cls = item.isError ? 'log-status-err' : 'log-status-ok';
+          return `<div class="log-modal-item">#${idx + 1} [${item.time}] <span class="${cls}">${item.status || '已送出'}</span><br>卡號：${item.cardNo}｜單號：${item.orderNo || '-'}｜數量：${item.qty}｜交期：${item.dueDate}</div>`;
+        }).join('');
+      }
+
+      function openLogModal() {
+        renderLogs();
+        logModal.classList.add('show');
+      }
+
+      function closeLogModal() {
+        logModal.classList.remove('show');
       }
 
       function openCenterModal(message, mode) {
         const isBusyMode = mode === 'busy';
         modalCard.className = 'modal-card' + (mode ? ' ' + mode : '');
-        modalTitle.textContent = isBusyMode ? '處理中' : '提示';
+        modalTitle.textContent = isBusyMode ? '處理中' : '警語 / 提示';
         modalBody.textContent = String(message || '');
         modalOkBtn.classList.toggle('hidden', isBusyMode);
         centerModal.classList.add('show');
       }
 
-      function hideCenterModal() { centerModal.classList.remove('show'); }
-      function closeCenterModal() { if (!isBusy) hideCenterModal(); }
+      function hideCenterModal() {
+        centerModal.classList.remove('show');
+      }
 
-      function normalizeText(v) { return v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); }
-      function stripDecimalPart(v) {
-        const s = normalizeText(v);
-        if (!s) return '';
-        const i = s.indexOf('.');
-        return i === -1 ? s : s.slice(0, i).trim();
+      function closeCenterModal() {
+        if (isBusy) return;
+        hideCenterModal();
       }
-      function formatYmd(y, m, d) {
-        const dt = new Date(Date.UTC(y, m - 1, d));
-        if (dt.getUTCFullYear() !== y || (dt.getUTCMonth() + 1) !== m || dt.getUTCDate() !== d) return '';
-        return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      }
-      function todayYmd() {
-        const d = new Date();
-        return formatYmd(d.getFullYear(), d.getMonth() + 1, d.getDate());
-      }
-      function normalizeDateInput(rawVal, refYmd) {
+
+      function convertDateOnSubmit(rawVal, refYmd) {
         const s = normalizeText(rawVal);
         if (!s) return '';
-        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
 
-        const ref = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refYmd || '');
-        const baseYear = ref ? Number(ref[1]) : new Date().getFullYear();
-        const baseMonth = ref ? Number(ref[2]) : (new Date().getMonth() + 1);
-
-        const ad = /(\d{4})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
-        if (ad) return formatYmd(Number(ad[1]), Number(ad[2]), Number(ad[3])) || s;
-
-        const roc = /(?:民國)?\s*(\d{2,3})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
-        if (roc && Number(roc[1]) >= 1 && Number(roc[1]) <= 199) {
-          return formatYmd(Number(roc[1]) + 1911, Number(roc[2]), Number(roc[3])) || s;
+        const exactIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+        if (exactIso) {
+          return formatYmd(Number(exactIso[1]), Number(exactIso[2]), Number(exactIso[3])) || s;
         }
 
-        const c8 = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
-        if (c8) return formatYmd(Number(c8[1]), Number(c8[2]), Number(c8[3])) || s;
+        const refMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refYmd || '');
+        const baseYear = refMatch ? Number(refMatch[1]) : Number(todayYmd().slice(0, 4));
+        const baseMonth = refMatch ? Number(refMatch[2]) : Number(todayYmd().slice(5, 7));
 
-        const md = /^(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?$/.exec(s);
-        if (md) {
-          const m = Number(md[1]);
-          const d = Number(md[2]);
-          const y = (baseMonth >= 11 && m <= 2) ? baseYear + 1 : baseYear;
-          return formatYmd(y, m, d) || s;
+        const adMatch = /(\d{4})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
+        if (adMatch) {
+          return formatYmd(Number(adMatch[1]), Number(adMatch[2]), Number(adMatch[3]));
         }
+
+        const rocMatch = /(?:民國)?\s*(\d{2,3})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/.exec(s);
+        if (rocMatch) {
+          const rocYear = Number(rocMatch[1]);
+          if (rocYear >= 1 && rocYear <= 199) {
+            return formatYmd(rocYear + 1911, Number(rocMatch[2]), Number(rocMatch[3]));
+          }
+        }
+
+        const compact8 = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+        if (compact8) {
+          return formatYmd(Number(compact8[1]), Number(compact8[2]), Number(compact8[3]));
+        }
+
+        const mdMatch = /^(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?$/.exec(s);
+        if (mdMatch) {
+          const m = Number(mdMatch[1]);
+          const d = Number(mdMatch[2]);
+          let y = baseYear;
+          if (baseMonth >= 11 && m <= 2) {
+            y = baseYear + 1;
+          }
+          return formatYmd(y, m, d);
+        }
+
         return s;
       }
 
-      function closeCalendarPopup() { calPopup.classList.remove('show'); activeCalInput = null; }
+      /* 自訂月曆邏輯（點選日期直接填入並自動關閉） */
+      function closeCalendarPopup() {
+        calPopup.classList.remove('show');
+        activeCalInput = null;
+      }
+
       function renderCalendar() {
         calMonthLabel.textContent = `${calViewYear} / ${String(calViewMonth + 1).padStart(2, '0')}`;
         calDaysGrid.innerHTML = '';
+
         ['日', '一', '二', '三', '四', '五', '六'].forEach((w) => {
           const h = document.createElement('div');
           h.className = 'cal-dow';
           h.textContent = w;
           calDaysGrid.appendChild(h);
         });
-        const selected = activeCalInput ? normalizeText(activeCalInput.value) : '';
+
+        const currentSelected = activeCalInput ? normalizeText(activeCalInput.value) : '';
         const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
         const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-        for (let i = 0; i < firstDay; i++) calDaysGrid.appendChild(document.createElement('div'));
+
+        for (let i = 0; i < firstDay; i++) {
+          calDaysGrid.appendChild(document.createElement('div'));
+        }
+
         for (let d = 1; d <= daysInMonth; d++) {
           const ymd = formatYmd(calViewYear, calViewMonth + 1, d);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'cal-day-btn' + (ymd === selected ? ' selected' : '');
+          btn.className = 'cal-day-btn' + (ymd === currentSelected ? ' selected' : '');
           btn.textContent = String(d);
           btn.addEventListener('click', () => {
-            if (activeCalInput) activeCalInput.value = ymd;
+            if (activeCalInput) {
+              activeCalInput.value = ymd;
+              activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
             closeCalendarPopup();
           });
           calDaysGrid.appendChild(btn);
         }
       }
+
       function openCalendarFor(inputEl) {
         if (isBusy || !inputEl) return;
         activeCalInput = inputEl;
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalizeText(inputEl.value));
-        const now = new Date();
-        calViewYear = m ? Number(m[1]) : now.getFullYear();
-        calViewMonth = m ? Number(m[2]) - 1 : now.getMonth();
+        if (m) {
+          calViewYear = Number(m[1]);
+          calViewMonth = Number(m[2]) - 1;
+        } else {
+          const now = new Date();
+          calViewYear = now.getFullYear();
+          calViewMonth = now.getMonth();
+        }
         renderCalendar();
         calPopup.classList.add('show');
       }
 
       function renderTasks() {
         tasksGrid.innerHTML = '';
-        TASKS_11.forEach((name) => {
+        TASKS_11.forEach((taskName) => {
           const lbl = document.createElement('label');
           lbl.className = 'task-item';
-          lbl.innerHTML = `<input type="checkbox" class="task-cb" value="${name}" /><span class="task-text">${name}</span>`;
+          lbl.innerHTML = `<input type="checkbox" class="task-cb" value="${taskName}" /><span class="task-text">${taskName}</span>`;
           tasksGrid.appendChild(lbl);
         });
       }
 
       function stopCameraStream() {
         if (mediaStream) {
-          mediaStream.getTracks().forEach((tr) => tr.stop());
+          mediaStream.getTracks().forEach((track) => track.stop());
           mediaStream = null;
         }
         camVideo.srcObject = null;
         camModal.classList.remove('show');
       }
 
+      function clearPhotoInputs() {
+        photoInput.value = '';
+      }
+
       function renderRectRotatedBase64(source, cropX, cropY, cropW, cropH) {
-        const scale = Math.min(1, 1024 / cropH);
+        const maxWidth = 1024;
+        const scale = Math.min(1, maxWidth / cropH);
         const rotW = Math.max(1, Math.round(cropH * scale));
         const rotH = Math.max(1, Math.round(cropW * scale));
+
         const canvas = document.createElement('canvas');
         canvas.width = rotW;
         canvas.height = rotH;
         const ctx = canvas.getContext('2d');
+
         ctx.translate(rotW, 0);
         ctx.rotate(Math.PI / 2);
         ctx.drawImage(source, cropX, cropY, cropW, cropH, 0, 0, rotH, rotW);
-        const b64 = canvas.toDataURL('image/jpeg', 0.72).split(',')[1] || '';
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
         canvas.width = 0;
         canvas.height = 0;
-        return b64;
+        return dataUrl.split(',')[1] || '';
       }
 
       function computeVisibleRoiRect() {
@@ -584,15 +893,24 @@
         const vh = camVideo.videoHeight;
         const vRect = camVideo.getBoundingClientRect();
         const rRect = roiGuide.getBoundingClientRect();
+
         const elemW = vRect.width || window.innerWidth;
         const elemH = vRect.height || window.innerHeight;
+
         const scale = Math.max(elemW / vw, elemH / vh);
-        const offsetX = (elemW - vw * scale) / 2;
-        const offsetY = (elemH - vh * scale) / 2;
-        const cropX = Math.max(0, Math.min(vw - 1, Math.round((rRect.left - vRect.left - offsetX) / scale)));
-        const cropY = Math.max(0, Math.min(vh - 1, Math.round((rRect.top - vRect.top - offsetY) / scale)));
+        const drawnW = vw * scale;
+        const drawnH = vh * scale;
+        const offsetX = (elemW - drawnW) / 2;
+        const offsetY = (elemH - drawnH) / 2;
+
+        const relLeft = rRect.left - vRect.left;
+        const relTop = rRect.top - vRect.top;
+
+        const cropX = Math.max(0, Math.min(vw - 1, Math.round((relLeft - offsetX) / scale)));
+        const cropY = Math.max(0, Math.min(vh - 1, Math.round((relTop - offsetY) / scale)));
         const cropW = Math.max(1, Math.min(vw - cropX, Math.round(rRect.width / scale)));
         const cropH = Math.max(1, Math.min(vh - cropY, Math.round(rRect.height / scale)));
+
         return { cropX, cropY, cropW, cropH };
       }
 
@@ -600,45 +918,82 @@
         const resp = await fetch(DEFAULT_GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'ocr', apiKey: DEFAULT_API_KEY, mimeType: 'image/jpeg', imageBase64: base64 })
+          body: JSON.stringify({
+            action: 'ocr',
+            apiKey: DEFAULT_API_KEY,
+            mimeType: 'image/jpeg',
+            imageBase64: base64
+          })
         });
         const data = await resp.json();
-        if (!data || !data.ok) throw new Error((data && data.error) || '擷取文字失敗');
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || '擷取文字失敗');
+        }
         return data.fields || {};
       }
 
       function bindExtractedFields(f) {
         const obj = f || {};
         const rawIssue = normalizeText(obj['開單日'] !== undefined ? obj['開單日'] : obj.d);
-        if (/^\d{4}-\d{2}-\d{2}$/.test(rawIssue)) issueDateInput.value = rawIssue;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(rawIssue)) {
+          issueDateInput.value = rawIssue;
+        }
+
         cardNoInput.value = normalizeText(obj['卡號'] !== undefined ? obj['卡號'] : obj.k);
         orderNoInput.value = normalizeText(obj['訂單號碼'] !== undefined ? obj['訂單號碼'] : obj.o);
         specInput.value = normalizeText(obj['品名規格'] !== undefined ? obj['品名規格'] : obj.s);
-        qtyInput.value = stripDecimalPart(obj['數量'] !== undefined ? obj['數量'] : obj.q);
+
+        const rawQty = obj['數量'] !== undefined ? obj['數量'] : obj.q;
+        qtyInput.value = stripDecimalPart(rawQty);
+
         const rawDue = normalizeText(obj['交貨日期'] !== undefined ? obj['交貨日期'] : obj.t);
-        if (rawDue) dueDateInput.value = rawDue;
+        if (rawDue) {
+          dueDateInput.value = rawDue;
+        }
       }
 
       async function openBuiltInCamera() {
-        if (isBusy || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-        stopCameraStream();
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-          audio: false
-        });
-        camVideo.srcObject = mediaStream;
-        camModal.classList.add('show');
+        if (isBusy) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          openCenterModal('此瀏覽器不支援網頁內建相機，請改用「選擇照片」。', 'warn');
+          return;
+        }
+
+        try {
+          stopCameraStream();
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            },
+            audio: false
+          });
+          camVideo.srcObject = mediaStream;
+          camModal.classList.add('show');
+        } catch (err) {
+          openCenterModal('無法啟動網頁內建相機，請確認相機權限或改用「選擇照片」。', 'warn');
+        }
       }
 
       async function snapFromBuiltInCamera() {
-        if (isBusy || !camVideo.videoWidth || !camVideo.videoHeight) return;
+        if (isBusy) return;
+        const vw = camVideo.videoWidth;
+        const vh = camVideo.videoHeight;
+        if (!vw || !vh) {
+          openCenterModal('相機畫面尚未就緒，請稍候再觸控拍照。', 'warn');
+          return;
+        }
+
         const roi = computeVisibleRoiRect();
         const base64 = renderRectRotatedBase64(camVideo, roi.cropX, roi.cropY, roi.cropW, roi.cropH);
         stopCameraStream();
+
         isBusy = true;
-        openCenterModal('擷取中...', 'busy');
+        openCenterModal('處理中，正在擷取紅框欄位文字...', 'busy');
         try {
-          bindExtractedFields(await sendOcrBase64(base64));
+          const fields = await sendOcrBase64(base64);
+          bindExtractedFields(fields);
           hideCenterModal();
         } catch (err) {
           openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
@@ -648,23 +1003,39 @@
       }
 
       async function handlePickedPhoto(file) {
-        if (isBusy || !file) return;
+        if (isBusy) return;
+        if (!file || !file.type.startsWith('image/')) {
+          clearPhotoInputs();
+          openCenterModal('請選擇有效的圖片檔案。', 'warn');
+          return;
+        }
+
         isBusy = true;
-        openCenterModal('擷取中...', 'busy');
+        openCenterModal('處理中，正在擷取紅框欄位文字...', 'busy');
         let base64 = '';
         const bitmap = await createImageBitmap(file);
         try {
-          base64 = renderRectRotatedBase64(bitmap, 0, 0, Math.max(1, Math.round(bitmap.width * 0.5)), bitmap.height);
+          const sw = bitmap.width;
+          const sh = bitmap.height;
+          const cropX = 0;
+          const cropY = 0;
+          const cropW = Math.max(1, Math.round(sw * 0.5));
+          const cropH = sh;
+          base64 = renderRectRotatedBase64(bitmap, cropX, cropY, cropW, cropH);
         } finally {
-          if (typeof bitmap.close === 'function') bitmap.close();
+          if (typeof bitmap.close === 'function') {
+            bitmap.close();
+          }
         }
+
         try {
-          bindExtractedFields(await sendOcrBase64(base64));
+          const fields = await sendOcrBase64(base64);
+          bindExtractedFields(fields);
           hideCenterModal();
         } catch (err) {
           openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
-          photoInput.value = '';
+          clearPhotoInputs();
           isBusy = false;
         }
       }
@@ -678,36 +1049,73 @@
         dueDateInput.value = '';
         prepDateInput.value = todayYmd();
         document.querySelectorAll('.task-cb').forEach((cb) => { cb.checked = false; });
-        photoInput.value = '';
+        clearPhotoInputs();
       }
 
       async function submitRecord() {
         if (isBusy) return;
-        const nowYmd = todayYmd();
-        const prepYmd = normalizeDateInput(prepDateInput.value, nowYmd) || nowYmd;
-        const issueYmd = normalizeDateInput(issueDateInput.value, prepYmd);
-        const dueYmd = normalizeDateInput(dueDateInput.value, issueYmd || prepYmd);
-        prepDateInput.value = prepYmd;
-        issueDateInput.value = issueYmd;
-        dueDateInput.value = dueYmd;
+
+        const cardNo = normalizeText(cardNoInput.value);
+        const orderNo = normalizeText(orderNoInput.value);
+        const cleanQty = stripDecimalPart(qtyInput.value);
+        const dueRaw = normalizeText(dueDateInput.value);
+        qtyInput.value = cleanQty;
+
+        const missingFields = [];
+        if (!cardNo) missingFields.push('卡號');
+        if (!cleanQty) missingFields.push('數量');
+        if (!dueRaw) missingFields.push('交貨日期');
+        if (missingFields.length > 0) {
+          openCenterModal('請先填寫完畢：' + missingFields.join('、'), 'warn');
+          return;
+        }
 
         const tasks = Array.from(document.querySelectorAll('.task-cb:checked')).map((cb) => cb.value);
+        if (tasks.length === 0) {
+          openCenterModal('請至少勾選一項備料項目。', 'warn');
+          return;
+        }
+
+        const nowYmd = todayYmd();
+        const prepRaw = normalizeText(prepDateInput.value);
+        const issueRaw = normalizeText(issueDateInput.value);
+
+        const prepYmd = prepRaw ? (convertDateOnSubmit(prepRaw, nowYmd) || prepRaw) : nowYmd;
+        const issueYmd = issueRaw ? (convertDateOnSubmit(issueRaw, prepYmd) || issueRaw) : '';
+        const dueYmd = convertDateOnSubmit(dueRaw, issueYmd || prepYmd) || dueRaw;
+
         const payload = {
           action: 'submit',
           apiKey: DEFAULT_API_KEY,
+          clientId: sessionClientId,
+          platform: clientPlatform,
           '備料日期': prepYmd,
           '開單日': issueYmd,
-          '卡號': normalizeText(cardNoInput.value),
-          '訂單號碼': normalizeText(orderNoInput.value),
+          '卡號': cardNo,
+          '訂單號碼': orderNo,
           '品名規格': normalizeText(specInput.value),
-          '數量': stripDecimalPart(qtyInput.value),
+          '數量': cleanQty,
           '交貨日期': dueYmd,
           tasks: tasks
         };
 
+        const logId = 'log_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        appendDailyLog({
+          id: logId,
+          time: nowHm(),
+          cardNo: cardNo,
+          orderNo: orderNo,
+          qty: cleanQty,
+          dueDate: dueYmd,
+          status: '已送出',
+          isError: false
+        });
+
+        // 立即返回可繼續掃描的介面狀態，後端寫入失敗才彈窗通知
+        clearAllFieldsAndPhoto();
+
         isBusy = true;
         submitBtn.disabled = true;
-        openCenterModal('送出中...', 'busy');
         try {
           const resp = await fetch(DEFAULT_GAS_URL, {
             method: 'POST',
@@ -715,58 +1123,139 @@
             body: JSON.stringify(payload)
           });
           const data = await resp.json();
-          if (!data || !data.ok) throw new Error((data && data.error) || '寫入失敗');
-          savedCount += 1;
-          savedLogs.push({
-            prepDate: payload['備料日期'],
-            cardNo: payload['卡號'],
-            dueDate: payload['交貨日期'],
-            qty: payload['數量'],
-            tasks: tasks
-          });
-          renderLogs();
-          clearAllFieldsAndPhoto();
-          hideCenterModal();
+          if (!data || !data.ok) {
+            throw new Error((data && data.error) || '寫入失敗');
+          }
+          updateDailyLogStatus(logId, '已寫入', false);
         } catch (err) {
-          openCenterModal('送出失敗：' + (err && err.message ? err.message : String(err)), 'warn');
+          const errMsg = err && err.message ? err.message : String(err);
+          updateDailyLogStatus(logId, '寫入失敗', true);
+          openCenterModal('寫入失敗：' + errMsg, 'warn');
         } finally {
           submitBtn.disabled = false;
           isBusy = false;
         }
       }
 
+      // 相機觸控拍照 / 左右滑動離開
       camModal.addEventListener('touchstart', (e) => {
         if (!e.touches || !e.touches.length) return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
         swipeHorizontalExit = false;
       }, { passive: true });
+
       camModal.addEventListener('touchmove', (e) => {
         if (!e.touches || !e.touches.length) return;
         const dx = Math.abs(e.touches[0].clientX - touchStartX);
         const dy = Math.abs(e.touches[0].clientY - touchStartY);
-        if (dx > 36 && dx > dy * 1.2) swipeHorizontalExit = true;
+        if (dx > 36 && dx > dy * 1.2) {
+          swipeHorizontalExit = true;
+        }
       }, { passive: true });
-      camModal.addEventListener('touchend', () => { swipeHorizontalExit ? stopCameraStream() : snapFromBuiltInCamera(); });
-      camModal.addEventListener('click', () => { if (!isBusy) snapFromBuiltInCamera(); });
 
-      prepCalBtn.addEventListener('click', (e) => { e.preventDefault(); openCalendarFor(prepDateInput); });
-      issueCalBtn.addEventListener('click', (e) => { e.preventDefault(); openCalendarFor(issueDateInput); });
-      dueCalBtn.addEventListener('click', (e) => { e.preventDefault(); openCalendarFor(dueDateInput); });
+      camModal.addEventListener('touchend', () => {
+        if (swipeHorizontalExit) {
+          stopCameraStream();
+        } else {
+          snapFromBuiltInCamera();
+        }
+      });
+
+      camModal.addEventListener('click', () => {
+        if (isBusy) return;
+        snapFromBuiltInCamera();
+      });
+
+      // 三顆日曆按鈕與唯讀日期欄位皆走自訂月曆
+      prepCalBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openCalendarFor(prepDateInput);
+      });
+      issueCalBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openCalendarFor(issueDateInput);
+      });
+      dueCalBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openCalendarFor(dueDateInput);
+      });
+
       prepDateInput.addEventListener('click', () => openCalendarFor(prepDateInput));
       issueDateInput.addEventListener('click', () => openCalendarFor(issueDateInput));
 
-      calPrevBtn.addEventListener('click', () => { calViewMonth -= 1; if (calViewMonth < 0) { calViewMonth = 11; calViewYear -= 1; } renderCalendar(); });
-      calNextBtn.addEventListener('click', () => { calViewMonth += 1; if (calViewMonth > 11) { calViewMonth = 0; calViewYear += 1; } renderCalendar(); });
-      calTodayBtn.addEventListener('click', () => { if (activeCalInput) activeCalInput.value = todayYmd(); closeCalendarPopup(); });
-      calClearBtn.addEventListener('click', () => { if (activeCalInput) activeCalInput.value = ''; closeCalendarPopup(); });
-      calPopup.addEventListener('click', (e) => { if (e.target === calPopup) closeCalendarPopup(); });
+      calPrevBtn.addEventListener('click', () => {
+        calViewMonth -= 1;
+        if (calViewMonth < 0) {
+          calViewMonth = 11;
+          calViewYear -= 1;
+        }
+        renderCalendar();
+      });
+      calNextBtn.addEventListener('click', () => {
+        calViewMonth += 1;
+        if (calViewMonth > 11) {
+          calViewMonth = 0;
+          calViewYear += 1;
+        }
+        renderCalendar();
+      });
+      calTodayBtn.addEventListener('click', () => {
+        if (activeCalInput) {
+          activeCalInput.value = todayYmd();
+          activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        closeCalendarPopup();
+      });
+      calClearBtn.addEventListener('click', () => {
+        if (activeCalInput) {
+          activeCalInput.value = '';
+          activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        closeCalendarPopup();
+      });
+      calPopup.addEventListener('click', (e) => {
+        if (e.target === calPopup) closeCalendarPopup();
+      });
+
+      openLogModalBtn.addEventListener('click', openLogModal);
+      logModalCloseBtn.addEventListener('click', closeLogModal);
+      logModal.addEventListener('click', (e) => {
+        if (e.target === logModal) closeLogModal();
+      });
 
       modalOkBtn.addEventListener('click', closeCenterModal);
-      centerModal.addEventListener('click', (e) => { if (e.target === centerModal) closeCenterModal(); });
+      centerModal.addEventListener('click', (e) => {
+        if (e.target === centerModal) closeCenterModal();
+      });
+
       openCamBtn.addEventListener('click', openBuiltInCamera);
-      photoInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handlePickedPhoto(e.target.files[0]); });
-      resetAllBtn.addEventListener('click', clearAllFieldsAndPhoto);
+
+      pickPhotoBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isBusy || isPickingPhoto) return;
+        isPickingPhoto = true;
+        photoInput.value = '';
+        photoInput.click();
+        setTimeout(() => { isPickingPhoto = false; }, 700);
+      });
+
+      photoInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handlePickedPhoto(f);
+      });
+
+      qtyInput.addEventListener('blur', () => {
+        qtyInput.value = stripDecimalPart(qtyInput.value);
+      });
+
+      resetAllBtn.addEventListener('click', () => {
+        clearAllFieldsAndPhoto();
+      });
       submitBtn.addEventListener('click', submitRecord);
 
       renderTasks();

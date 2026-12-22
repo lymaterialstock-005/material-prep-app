@@ -27,15 +27,10 @@
       overflow: hidden;
     }
     .mid-bar {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin: 0 0 8px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-      border: 1px solid #e2e8f0;
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 8px;
+      margin: 0 0 8px;
     }
     .btn-action {
       display: inline-flex;
@@ -403,12 +398,6 @@
 </head>
 <body>
   <div class="page">
-    <div class="mid-bar">
-      <button type="button" class="btn-action" id="openCamBtn">📷 掃描</button>
-      <button type="button" class="btn-action secondary" id="pickPhotoBtn">🖼️ 選擇照片</button>
-      <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
-    </div>
-
     <section class="card">
       <div class="row-2">
         <div class="field">
@@ -462,6 +451,12 @@
       <div class="field">
         <label>備料項目（共 11 項）</label>
         <div class="tasks-grid" id="tasksGrid"></div>
+      </div>
+
+      <div class="mid-bar">
+        <button type="button" class="btn-action" id="openCamBtn">📷 掃描</button>
+        <button type="button" class="btn-action secondary" id="pickPhotoBtn">🖼️ 選擇照片</button>
+        <input type="file" id="photoInput" accept="image/*" class="hidden-input" />
       </div>
 
       <div class="btn-row-2">
@@ -1111,7 +1106,6 @@
           isError: false
         });
 
-        // 立即返回可繼續掃描的介面狀態，後端寫入失敗才彈窗通知
         clearAllFieldsAndPhoto();
 
         isBusy = true;

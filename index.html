@@ -200,7 +200,7 @@
       border-bottom: 1px solid #f1f5f9;
     }
 
-    /* 全螢幕網頁內建即時相機（無底部按鈕，觸控拍照、左右滑動離開） */
+    /* 全螢幕網頁內建即時相機 */
     .cam-fullscreen {
       display: none;
       position: fixed;
@@ -234,7 +234,7 @@
       pointer-events: none;
     }
 
-    /* 自訂月曆彈窗（點選日期直接填入並自動關閉） */
+    /* 自訂月曆彈窗（支援單日與來回機票區間） */
     .cal-backdrop {
       display: none;
       position: fixed;
@@ -250,12 +250,35 @@
     }
     .cal-card {
       width: 100%;
-      max-width: 328px;
+      max-width: 344px;
       background: #ffffff;
       border-radius: 14px;
       padding: 12px;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
       border: 1px solid #cbd5e1;
+    }
+    .trip-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .trip-pill {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .trip-pill.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .trip-pill strong {
+      display: block;
+      font-size: 11px;
+      color: #475569;
     }
     .cal-head {
       display: flex;
@@ -282,7 +305,7 @@
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
+      gap: 3px;
       text-align: center;
       font-size: 13px;
     }
@@ -302,7 +325,14 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .cal-day-btn.selected {
+    .cal-day-btn.in-range {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+    .cal-day-btn.selected,
+    .cal-day-btn.range-start,
+    .cal-day-btn.range-end {
       background: #2563eb;
       border-color: #1d4ed8;
       color: #ffffff;
@@ -311,11 +341,11 @@
       display: flex;
       justify-content: space-between;
       margin-top: 8px;
-      gap: 8px;
+      gap: 6px;
     }
     .cal-foot-btn {
       flex: 1;
-      padding: 7px 8px;
+      padding: 7px 6px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
@@ -323,6 +353,11 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .cal-foot-btn.apply {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
     }
 
     /* 畫面正中央彈窗 */
@@ -424,10 +459,10 @@
           </div>
         </div>
         <div class="field">
-          <label for="issueDateInput">開單日</label>
+          <label for="issueDateInput">開單日（去程）</label>
           <div class="date-wrap">
-            <input type="text" id="issueDateInput" readonly placeholder="YYYY-MM-DD" />
-            <button type="button" class="cal-btn" id="issueCalBtn" aria-label="開啟開單日月曆">📅</button>
+            <input type="text" id="issueDateInput" readonly placeholder="選去程 / 開單日" />
+            <button type="button" class="cal-btn" id="issueCalBtn" aria-label="開啟開單日與交貨日期來回月曆">📅</button>
           </div>
         </div>
       </div>
@@ -438,10 +473,10 @@
           <input type="text" id="qtyInput" placeholder="自動剪除小數點後數字" />
         </div>
         <div class="field">
-          <label for="dueDateInput">交貨日期</label>
+          <label for="dueDateInput">交貨日期（回程）</label>
           <div class="date-wrap">
-            <input type="text" id="dueDateInput" placeholder="打字輸入或點日曆" />
-            <button type="button" class="cal-btn" id="dueCalBtn" aria-label="開啟交貨日期月曆">📅</button>
+            <input type="text" id="dueDateInput" readonly placeholder="選回程 / 交貨日" />
+            <button type="button" class="cal-btn" id="dueCalBtn" aria-label="開啟開單日與交貨日期來回月曆">📅</button>
           </div>
         </div>
       </div>
@@ -472,15 +507,25 @@
     </section>
   </div>
 
-  <!-- 全螢幕網頁內建即時相機（觸控拍照 / 左右滑動離開） -->
+  <!-- 全螢幕網頁內建即時相機 -->
   <div id="camModal" class="cam-fullscreen" role="dialog" aria-modal="true">
     <video id="camVideo" autoplay playsinline muted></video>
     <div id="roiGuide" class="roi-guide"></div>
   </div>
 
-  <!-- 自訂月曆彈窗（點選日期立即填入並自動關閉） -->
+  <!-- 自訂月曆彈窗（單日 / 來回機票區間） -->
   <div id="calPopup" class="cal-backdrop" role="dialog" aria-modal="true">
     <div class="cal-card">
+      <div class="trip-summary" id="tripSummary">
+        <div class="trip-pill active" id="pillDepart">
+          <strong>去程 · 開單日</strong>
+          <span id="pillDepartVal">未選</span>
+        </div>
+        <div class="trip-pill" id="pillReturn">
+          <strong>回程 · 交貨日期</strong>
+          <span id="pillReturnVal">未選</span>
+        </div>
+      </div>
       <div class="cal-head">
         <button type="button" class="cal-nav-btn" id="calPrevBtn">‹</button>
         <div class="cal-month-label" id="calMonthLabel"></div>
@@ -490,11 +535,12 @@
       <div class="cal-footer">
         <button type="button" class="cal-foot-btn" id="calTodayBtn">今天</button>
         <button type="button" class="cal-foot-btn" id="calClearBtn">清除</button>
+        <button type="button" class="cal-foot-btn apply" id="calApplyBtn">完成</button>
       </div>
     </div>
   </div>
 
-  <!-- 作業日誌彈窗（保留至當天 24:00 自動清除） -->
+  <!-- 作業日誌彈窗 -->
   <div id="logModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h2 class="modal-title" id="logModalTitle">作業日誌</h2>
@@ -550,7 +596,8 @@
         ? 'iPhone'
         : (/android/i.test(navigator.userAgent) ? 'Android' : 'Web');
 
-      let isBusy = false;
+      let isOcrBusy = false;
+      let isSubmittingCount = 0;
       let isPickingPhoto = false;
       let mediaStream = null;
       let dailyLogs = [];
@@ -578,12 +625,18 @@
       const roiGuide = document.getElementById('roiGuide');
 
       const calPopup = document.getElementById('calPopup');
+      const tripSummary = document.getElementById('tripSummary');
+      const pillDepart = document.getElementById('pillDepart');
+      const pillReturn = document.getElementById('pillReturn');
+      const pillDepartVal = document.getElementById('pillDepartVal');
+      const pillReturnVal = document.getElementById('pillReturnVal');
       const calMonthLabel = document.getElementById('calMonthLabel');
       const calDaysGrid = document.getElementById('calDaysGrid');
       const calPrevBtn = document.getElementById('calPrevBtn');
       const calNextBtn = document.getElementById('calNextBtn');
       const calTodayBtn = document.getElementById('calTodayBtn');
       const calClearBtn = document.getElementById('calClearBtn');
+      const calApplyBtn = document.getElementById('calApplyBtn');
 
       const tasksGrid = document.getElementById('tasksGrid');
       const resetAllBtn = document.getElementById('resetAllBtn');
@@ -602,7 +655,11 @@
       const modalBody = document.getElementById('modalBody');
       const modalOkBtn = document.getElementById('modalOkBtn');
 
+      let calMode = 'single'; // 'single' (備料日期) | 'roundtrip' (開單日/交貨日期)
       let activeCalInput = null;
+      let draftDepart = '';
+      let draftReturn = '';
+      let roundTripStep = 'depart'; // 'depart' | 'return'
       let calViewYear = new Date().getFullYear();
       let calViewMonth = new Date().getMonth();
 
@@ -694,7 +751,7 @@
         dailyLogs.forEach((item, idx) => {
           const row = document.createElement('div');
           row.className = 'log-row';
-          row.textContent = `#${idx + 1} [${item.time}] 卡號:${item.cardNo} | 單號:${item.orderNo || '-'} | 數量:${item.qty} | 交期:${item.dueDate} (${item.status || '已送出'})`;
+          row.textContent = `#${idx + 1} [${item.time}] 卡號:${item.cardNo} | 單號:${item.orderNo || '-'} | 數量:${item.qty} | 交期:${item.dueDate} (${item.status || '送出中'})`;
           logBox.appendChild(row);
         });
 
@@ -705,7 +762,7 @@
         }
         logModalList.innerHTML = dailyLogs.map((item, idx) => {
           const cls = item.isError ? 'log-status-err' : 'log-status-ok';
-          return `<div class="log-modal-item">#${idx + 1} [${item.time}] <span class="${cls}">${item.status || '已送出'}</span><br>卡號：${item.cardNo}｜單號：${item.orderNo || '-'}｜數量：${item.qty}｜交期：${item.dueDate}</div>`;
+          return `<div class="log-modal-item">#${idx + 1} [${item.time}] <span class="${cls}">${item.status || '送出中'}</span><br>卡號：${item.cardNo}｜單號：${item.orderNo || '-'}｜數量：${item.qty}｜交期：${item.dueDate}</div>`;
         }).join('');
       }
 
@@ -732,7 +789,7 @@
       }
 
       function closeCenterModal() {
-        if (isBusy) return;
+        if (isOcrBusy) return;
         hideCenterModal();
       }
 
@@ -781,10 +838,17 @@
         return s;
       }
 
-      /* 自訂月曆邏輯（點選日期直接填入並自動關閉） */
+      /* 自訂月曆邏輯（單日 + 來回機票區間） */
       function closeCalendarPopup() {
         calPopup.classList.remove('show');
         activeCalInput = null;
+      }
+
+      function updateTripPills() {
+        pillDepartVal.textContent = draftDepart || '未選';
+        pillReturnVal.textContent = draftReturn || '未選';
+        pillDepart.classList.toggle('active', roundTripStep === 'depart');
+        pillReturn.classList.toggle('active', roundTripStep === 'return');
       }
 
       function renderCalendar() {
@@ -798,7 +862,7 @@
           calDaysGrid.appendChild(h);
         });
 
-        const currentSelected = activeCalInput ? normalizeText(activeCalInput.value) : '';
+        const singleSelected = activeCalInput ? normalizeText(activeCalInput.value) : '';
         const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
         const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
 
@@ -810,22 +874,56 @@
           const ymd = formatYmd(calViewYear, calViewMonth + 1, d);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'cal-day-btn' + (ymd === currentSelected ? ' selected' : '');
+          let cls = 'cal-day-btn';
+
+          if (calMode === 'roundtrip') {
+            if (draftDepart && ymd === draftDepart) cls += ' range-start';
+            if (draftReturn && ymd === draftReturn) cls += ' range-end';
+            if (draftDepart && draftReturn && ymd > draftDepart && ymd < draftReturn) cls += ' in-range';
+          } else if (ymd === singleSelected) {
+            cls += ' selected';
+          }
+
+          btn.className = cls;
           btn.textContent = String(d);
           btn.addEventListener('click', () => {
-            if (activeCalInput) {
-              activeCalInput.value = ymd;
-              activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
+            if (calMode === 'roundtrip') {
+              if (roundTripStep === 'depart' || !draftDepart) {
+                draftDepart = ymd;
+                if (draftReturn && draftReturn < draftDepart) {
+                  draftReturn = '';
+                }
+                roundTripStep = 'return';
+              } else {
+                if (ymd < draftDepart) {
+                  draftReturn = draftDepart;
+                  draftDepart = ymd;
+                } else {
+                  draftReturn = ymd;
+                }
+                roundTripStep = 'depart';
+              }
+              updateTripPills();
+              renderCalendar();
+            } else {
+              if (activeCalInput) {
+                activeCalInput.value = ymd;
+                activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+              closeCalendarPopup();
             }
-            closeCalendarPopup();
           });
           calDaysGrid.appendChild(btn);
         }
       }
 
-      function openCalendarFor(inputEl) {
-        if (isBusy || !inputEl) return;
+      function openSingleCalendarFor(inputEl) {
+        if (isOcrBusy || !inputEl) return;
+        calMode = 'single';
         activeCalInput = inputEl;
+        tripSummary.style.display = 'none';
+        calApplyBtn.style.display = 'none';
+
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalizeText(inputEl.value));
         if (m) {
           calViewYear = Number(m[1]);
@@ -837,6 +935,44 @@
         }
         renderCalendar();
         calPopup.classList.add('show');
+      }
+
+      function openRoundTripCalendar(focusField) {
+        if (isOcrBusy) return;
+        calMode = 'roundtrip';
+        activeCalInput = null;
+        tripSummary.style.display = 'grid';
+        calApplyBtn.style.display = 'block';
+
+        draftDepart = normalizeText(issueDateInput.value);
+        draftReturn = normalizeText(dueDateInput.value);
+        roundTripStep = (focusField === 'return' && draftDepart) ? 'return' : 'depart';
+
+        const seed = (focusField === 'return' && draftReturn) ? draftReturn : (draftDepart || todayYmd());
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(seed);
+        if (m) {
+          calViewYear = Number(m[1]);
+          calViewMonth = Number(m[2]) - 1;
+        } else {
+          const now = new Date();
+          calViewYear = now.getFullYear();
+          calViewMonth = now.getMonth();
+        }
+
+        updateTripPills();
+        renderCalendar();
+        calPopup.classList.add('show');
+      }
+
+      function applyRoundTripDates() {
+        if (draftDepart && draftReturn && draftReturn < draftDepart) {
+          const tmp = draftDepart;
+          draftDepart = draftReturn;
+          draftReturn = tmp;
+        }
+        if (draftDepart) issueDateInput.value = draftDepart;
+        if (draftReturn) dueDateInput.value = draftReturn;
+        closeCalendarPopup();
       }
 
       function renderTasks() {
@@ -863,7 +999,7 @@
       }
 
       function renderRectRotatedBase64(source, cropX, cropY, cropW, cropH) {
-        const maxWidth = 1024;
+        const maxWidth = 1280;
         const scale = Math.min(1, maxWidth / cropH);
         const rotW = Math.max(1, Math.round(cropH * scale));
         const rotH = Math.max(1, Math.round(cropW * scale));
@@ -877,7 +1013,7 @@
         ctx.rotate(Math.PI / 2);
         ctx.drawImage(source, cropX, cropY, cropW, cropH, 0, 0, rotH, rotW);
 
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
         canvas.width = 0;
         canvas.height = 0;
         return dataUrl.split(',')[1] || '';
@@ -920,7 +1056,13 @@
             imageBase64: base64
           })
         });
-        const data = await resp.json();
+        const text = await resp.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error('OCR 回應異常（非 JSON）');
+        }
         if (!data || !data.ok) {
           throw new Error((data && data.error) || '擷取文字失敗');
         }
@@ -948,7 +1090,7 @@
       }
 
       async function openBuiltInCamera() {
-        if (isBusy) return;
+        if (isOcrBusy) return;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           openCenterModal('此瀏覽器不支援網頁內建相機，請改用「選擇照片」。', 'warn');
           return;
@@ -972,7 +1114,7 @@
       }
 
       async function snapFromBuiltInCamera() {
-        if (isBusy) return;
+        if (isOcrBusy) return;
         const vw = camVideo.videoWidth;
         const vh = camVideo.videoHeight;
         if (!vw || !vh) {
@@ -984,7 +1126,7 @@
         const base64 = renderRectRotatedBase64(camVideo, roi.cropX, roi.cropY, roi.cropW, roi.cropH);
         stopCameraStream();
 
-        isBusy = true;
+        isOcrBusy = true;
         openCenterModal('處理中，正在擷取紅框欄位文字...', 'busy');
         try {
           const fields = await sendOcrBase64(base64);
@@ -993,19 +1135,19 @@
         } catch (err) {
           openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
-          isBusy = false;
+          isOcrBusy = false;
         }
       }
 
       async function handlePickedPhoto(file) {
-        if (isBusy) return;
+        if (isOcrBusy) return;
         if (!file || !file.type.startsWith('image/')) {
           clearPhotoInputs();
           openCenterModal('請選擇有效的圖片檔案。', 'warn');
           return;
         }
 
-        isBusy = true;
+        isOcrBusy = true;
         openCenterModal('處理中，正在擷取紅框欄位文字...', 'busy');
         let base64 = '';
         const bitmap = await createImageBitmap(file);
@@ -1031,7 +1173,7 @@
           openCenterModal('擷取失敗：' + (err && err.message ? err.message : String(err)), 'warn');
         } finally {
           clearPhotoInputs();
-          isBusy = false;
+          isOcrBusy = false;
         }
       }
 
@@ -1048,7 +1190,7 @@
       }
 
       async function submitRecord() {
-        if (isBusy) return;
+        if (isOcrBusy) return;
 
         const cardNo = normalizeText(cardNoInput.value);
         const orderNo = normalizeText(orderNoInput.value);
@@ -1102,32 +1244,38 @@
           orderNo: orderNo,
           qty: cleanQty,
           dueDate: dueYmd,
-          status: '已送出',
+          status: '送出中',
           isError: false
         });
 
         clearAllFieldsAndPhoto();
-
-        isBusy = true;
         submitBtn.disabled = true;
+        setTimeout(() => { submitBtn.disabled = false; }, 600);
+
+        isSubmittingCount += 1;
         try {
           const resp = await fetch(DEFAULT_GAS_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
-          const data = await resp.json();
+          const text = await resp.text();
+          let data = null;
+          try {
+            data = JSON.parse(text);
+          } catch (parseErr) {
+            throw new Error('後端回應非 JSON（可能逾時或網路抖動，請先核對試算表）');
+          }
           if (!data || !data.ok) {
             throw new Error((data && data.error) || '寫入失敗');
           }
           updateDailyLogStatus(logId, '已寫入', false);
         } catch (err) {
           const errMsg = err && err.message ? err.message : String(err);
-          updateDailyLogStatus(logId, '寫入失敗', true);
-          openCenterModal('寫入失敗：' + errMsg, 'warn');
+          updateDailyLogStatus(logId, '未確認/失敗', true);
+          openCenterModal('卡號 ' + cardNo + '：' + errMsg, 'warn');
         } finally {
-          submitBtn.disabled = false;
-          isBusy = false;
+          isSubmittingCount = Math.max(0, isSubmittingCount - 1);
         }
       }
 
@@ -1157,29 +1305,40 @@
       });
 
       camModal.addEventListener('click', () => {
-        if (isBusy) return;
+        if (isOcrBusy) return;
         snapFromBuiltInCamera();
       });
 
-      // 三顆日曆按鈕與唯讀日期欄位皆走自訂月曆
+      // 備料日期單日；開單日與交貨日期來回機票式區間
       prepCalBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        openCalendarFor(prepDateInput);
+        openSingleCalendarFor(prepDateInput);
       });
+      prepDateInput.addEventListener('click', () => openSingleCalendarFor(prepDateInput));
+
       issueCalBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        openCalendarFor(issueDateInput);
+        openRoundTripCalendar('depart');
       });
+      issueDateInput.addEventListener('click', () => openRoundTripCalendar('depart'));
+
       dueCalBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        openCalendarFor(dueDateInput);
+        openRoundTripCalendar('return');
       });
+      dueDateInput.addEventListener('click', () => openRoundTripCalendar('return'));
 
-      prepDateInput.addEventListener('click', () => openCalendarFor(prepDateInput));
-      issueDateInput.addEventListener('click', () => openCalendarFor(issueDateInput));
+      pillDepart.addEventListener('click', () => {
+        roundTripStep = 'depart';
+        updateTripPills();
+      });
+      pillReturn.addEventListener('click', () => {
+        roundTripStep = 'return';
+        updateTripPills();
+      });
 
       calPrevBtn.addEventListener('click', () => {
         calViewMonth -= 1;
@@ -1198,19 +1357,42 @@
         renderCalendar();
       });
       calTodayBtn.addEventListener('click', () => {
-        if (activeCalInput) {
-          activeCalInput.value = todayYmd();
-          activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
+        const today = todayYmd();
+        if (calMode === 'roundtrip') {
+          if (roundTripStep === 'return' && draftDepart && today >= draftDepart) {
+            draftReturn = today;
+          } else {
+            draftDepart = today;
+            roundTripStep = 'return';
+          }
+          updateTripPills();
+          renderCalendar();
+        } else {
+          if (activeCalInput) {
+            activeCalInput.value = today;
+            activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          closeCalendarPopup();
         }
-        closeCalendarPopup();
       });
       calClearBtn.addEventListener('click', () => {
-        if (activeCalInput) {
-          activeCalInput.value = '';
-          activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
+        if (calMode === 'roundtrip') {
+          draftDepart = '';
+          draftReturn = '';
+          issueDateInput.value = '';
+          dueDateInput.value = '';
+          roundTripStep = 'depart';
+          updateTripPills();
+          renderCalendar();
+        } else {
+          if (activeCalInput) {
+            activeCalInput.value = '';
+            activeCalInput.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          closeCalendarPopup();
         }
-        closeCalendarPopup();
       });
+      calApplyBtn.addEventListener('click', applyRoundTripDates);
       calPopup.addEventListener('click', (e) => {
         if (e.target === calPopup) closeCalendarPopup();
       });
@@ -1231,7 +1413,7 @@
       pickPhotoBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (isBusy || isPickingPhoto) return;
+        if (isOcrBusy || isPickingPhoto) return;
         isPickingPhoto = true;
         photoInput.value = '';
         photoInput.click();
